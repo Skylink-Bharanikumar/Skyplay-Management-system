@@ -1,16 +1,30 @@
 [
   {
     "id": 1,
-    "email": "admin@example.com",
-    "password": "123456", 
-    "name": "Admin User",
-    "role": "Admin"
+    "email": "zonal@example.com",
+    "password": "zonal123",
+    "name": "Zonal Manager",
+    "role": "Zonal Manager"
   },
   {
     "id": 2,
     "email": "asm@example.com",
-    "password": "asm123",
-    "name": "ASM User",
-    "role": "ASM"
+    "password": "12345",
+    "name": "Area Sales Manager",
+    "role": "Area Sales Manager"
+  },
+  {
+    "id": 3,
+    "email": "tm@example.com",
+    "password": "tm123",
+    "name": "Technical Manager",
+    "role": "Technical Manager"
+  },
+  {
+    "id": 4,
+    "email": "cse@example.com",
+    "password": "cse123",
+    "name": "Customer Executive",
+    "role": "Customer Service Executives"
   }
 ]

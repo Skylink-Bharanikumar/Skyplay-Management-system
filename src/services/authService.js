@@ -1,10 +1,9 @@
+
 import users from "../mock/users.json";
 
 // Mock login
 export const login = async (email, password) => {
-  const user = users.find(
-    (u) => u.email === email && u.password === password
-  );
+  const user = axios.post("http://192.168.0.214:8000/api/login/", { username: email, password });
 
   if (!user) {
     throw new Error("Invalid email or password");

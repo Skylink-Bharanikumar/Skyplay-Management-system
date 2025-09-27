@@ -110,7 +110,7 @@ const ForgotPassword = () => {
 
           <div className="text-center">
             <Link
-              to="/"
+              to="/login"
               className="text-[#D50E00] text-sm hover:underline font-medium transition-colors duration-300"
             >
               Back to Login

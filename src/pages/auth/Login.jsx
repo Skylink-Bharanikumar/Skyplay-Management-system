@@ -1,32 +1,102 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { login } from "../../services/authService";
 import SkyplayLogo from "../../assets/Skyplay logo Landscape.png";
+import users from "../../mock/users.json"; // Local demo users
+import { useAuth } from "../../context/AuthContext";
+import { api } from "../../api/axios";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const axiosapi = api;
   const navigate = useNavigate();
+  const { setAccessToken } = useAuth();
 
+  // Role-based routing function
+  const getRouteForRole = (role) => {
+    switch (role.trim()) {
+      case "Zonal Manager":
+        return "/zmdashboard";
+      case "Area Sales Manager":
+        return "/dashboard";
+      case "Technical Manager":
+        return "/tmdashboard";
+      case "Customer Service Executives":
+        return "/csedashboard";
+      default:
+        return "/dashboard";
+    }
+  };
+
+  // Handle Login
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    try {
-      const res = await login(email, password);
+    // 1️⃣ Local login demo (users.json)
+    const localUser = users.find(
+      (u) => u.email === email && u.password === password
+    );
+    if (localUser) {
+      localStorage.setItem("email", localUser.email);
+      localStorage.setItem("name", localUser.name);
+      localStorage.setItem("role", localUser.role);
+      sessionStorage.setItem("token", "local-test-token");
+      setAccessToken("local-test-token");
 
-      if (res.status === "SET_PASSWORD_REQUIRED") {
-        navigate("/set-password", { state: { email } });
-      } else if (res.token) {
-        localStorage.setItem("token", res.token);
-        navigate("/dsr");
+      const route = getRouteForRole(localUser.role);
+      navigate(route, {
+        state: {
+          email: localUser.email,
+          name: localUser.name,
+          role: localUser.role,
+        },
+      });
+
+      setLoading(false);
+      return;
+    }
+
+    // 2️⃣ Backend login (API)
+    try {
+      const response = await axiosapi.post("/login", {
+        username: email,
+        password: password,
+      });
+
+      const res = response.data;
+      console.log("API Response:", res);
+
+      // Check success and existence of token
+      if (res.message === "Login successful" && res.token) {
+        const token = res.token;
+        const userRole = res.user?.role || "Area Sales Manager";
+        const userName = res.user?.name || "";
+
+        // Save token
+        setAccessToken(token);
+        sessionStorage.setItem("token", token);
+
+        // Save user info
+        localStorage.setItem("name", userName);
+        localStorage.setItem("role", userRole);
+
+        // Navigate based on role
+        const route = getRouteForRole(userRole);
+        navigate(route, {
+          state: {
+            name: userName,
+            role: userRole,
+          },
+        });
       } else {
         setError("Unexpected response, please try again.");
       }
-    } catch {
+    } catch (error) {
+      console.error("Login error:", error);
       setError("Invalid credentials");
     } finally {
       setLoading(false);
@@ -35,11 +105,12 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#ECEDFF] relative overflow-hidden px-2">
-      {/* Cloud decorations with fade-in animation */}
+      {/* Floating clouds */}
       <div className="absolute top-10 left-2 w-16 h-6 bg-white rounded-full opacity-70 shadow-lg md:top-20 md:left-10 md:w-24 md:h-10 animate-fade-in"></div>
       <div className="absolute top-28 right-4 w-20 h-7 bg-white rounded-full opacity-70 shadow-lg md:top-40 md:right-20 md:w-32 md:h-12 animate-fade-in delay-100"></div>
       <div className="absolute bottom-24 left-8 w-20 h-6 bg-white rounded-full opacity-70 shadow-lg md:bottom-32 md:left-24 md:w-28 md:h-10 animate-fade-in delay-200"></div>
 
+      {/* Login Card */}
       <div className="bg-[#f3f3f3] backdrop-blur-sm p-4 rounded-xl shadow-2xl w-full max-w-md z-10 border-none sm:p-6 md:p-8 transition-all duration-500 ease-in-out animate-slide-up">
         <div className="text-center mb-6 md:mb-8">
           <img
@@ -49,54 +120,58 @@ export default function Login() {
           />
         </div>
 
-        <h2 className="text-xl md:text-2xl font-bold text-center text-[#D50E00] mb-4 md:mb-6 transition-colors duration-500">
+        <h2 className="text-xl md:text-2xl font-bold text-center text-[#D50E00] mb-4 md:mb-6">
           Welcome to Skyplay!
         </h2>
 
         <form onSubmit={handleLogin}>
           {error && (
-            <p className="text-[#D50E00] text-sm mb-3 md:mb-4 p-2 bg-[#D50E00]/10 rounded text-center transition-all duration-500 animate-shake">
+            <p className="text-[#D50E00] text-sm mb-3 md:mb-4 p-2 bg-[#D50E00]/10 rounded text-center animate-shake">
               {error}
             </p>
           )}
 
+          {/* Email */}
           <div className="mb-3 md:mb-4">
-            <label className="block text-sm font-medium mb-1 md:mb-2 text-[#D50E00] transition-colors duration-500">
+            <label className="block text-sm font-medium mb-1 md:mb-2 text-[#D50E00]">
               Email
             </label>
             <input
-              type="email"
+              type="text"
               placeholder="Enter your email"
-              className="w-full border border-black p-2 md:p-3 rounded-lg focus:border-[#D50E00] focus:ring-2 focus:ring-[#D50E00] focus:outline-none text-sm transition-all duration-300"
+              className="w-full border border-black p-2 md:p-3 rounded-lg focus:border-[#D50E00] focus:ring-2 focus:ring-[#D50E00] focus:outline-none text-sm"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
 
+          {/* Password */}
           <div className="mb-3 md:mb-4">
-            <label className="block text-sm font-medium mb-1 md:mb-2 text-[#D50E00] transition-colors duration-500">
+            <label className="block text-sm font-medium mb-1 md:mb-2 text-[#D50E00]">
               Password
             </label>
             <input
               type="password"
               placeholder="Enter your password"
-              className="w-full border border-black p-2 md:p-3 rounded-lg focus:border-[#D50E00] focus:ring-2 focus:ring-[#D50E00] focus:outline-none text-sm transition-all duration-300"
+              className="w-full border border-black p-2 md:p-3 rounded-lg focus:border-[#D50E00] focus:ring-2 focus:ring-[#D50E00] focus:outline-none text-sm"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
 
+          {/* Forgot password */}
           <div className="mb-4 text-right">
             <Link
               to="/forgot-password"
-              className="text-[#D50E00] text-xs md:text-sm hover:underline font-medium transition-colors duration-300"
+              className="text-[#D50E00] text-xs md:text-sm hover:underline font-medium"
             >
               Forgot Password?
             </Link>
           </div>
 
+          {/* Submit */}
           <button
             type="submit"
             className="w-full bg-gradient-to-r from-[#D50E00] to-[#D50E00] text-white p-2 md:p-3 rounded-lg font-semibold hover:from-[#a30b00] hover:to-[#D50E00] transition-all duration-300 disabled:opacity-50 text-sm md:text-base"
@@ -132,7 +207,8 @@ export default function Login() {
           </button>
         </form>
       </div>
-      {/* Tailwind custom keyframes for animation */}
+
+      {/* Tailwind animations */}
       <style>
         {`
           @keyframes fade-in {
@@ -144,6 +220,7 @@ export default function Login() {
           }
           .delay-100 { animation-delay: 0.1s; }
           .delay-200 { animation-delay: 0.2s; }
+
           @keyframes slide-up {
             from { transform: translateY(40px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
@@ -151,6 +228,7 @@ export default function Login() {
           .animate-slide-up {
             animation: slide-up 0.7s cubic-bezier(0.4,0,0.2,1);
           }
+
           @keyframes shake {
             10%, 90% { transform: translateX(-1px); }
             20%, 80% { transform: translateX(2px); }

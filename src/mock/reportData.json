@@ -1,0 +1,178 @@
+ {
+  "fallbackValues": {
+    "dsrData": {
+      "calls_target": 50,
+      "calls_achieved": 42,
+      "visits_target": 20,
+      "visits_achieved": 18,
+      "deals_target": 10,
+      "deals_achieved": 8,
+      "revenue_target": 500000,
+      "revenue_achieved": 420000
+    },
+    "activities": {
+      "dailyMetrics": [
+        {
+          "id": 1,
+          "name": "Client Calls",
+          "icon": "📞",
+          "count": 15,
+          "target": 20
+        },
+        {
+          "id": 2,
+          "name": "Site Visits",
+          "icon": "🏢",
+          "count": 8,
+          "target": 10
+        },
+        {
+          "id": 3,
+          "name": "Proposals Sent",
+          "icon": "📄",
+          "count": 12,
+          "target": 15
+        },
+        {
+          "id": 4,
+          "name": "Meetings",
+          "icon": "👥",
+          "count": 6,
+          "target": 8
+        }
+      ],
+      "weeklyPriorities": [
+        {
+          "id": 1,
+          "text": "Complete quarterly review",
+          "completed": true
+        },
+        {
+          "id": 2,
+          "text": "Client follow-ups",
+          "completed": true
+        },
+        {
+          "id": 3,
+          "text": "Team training session",
+          "completed": false
+        },
+        {
+          "id": 4,
+          "text": "Market analysis report",
+          "completed": true
+        }
+      ],
+      "assignedActivities": [
+        {
+          "id": 1,
+          "text": "Prepare sales presentation",
+          "priority": "high",
+          "completed": true
+        },
+        {
+          "id": 2,
+          "text": "Update client database",
+          "priority": "medium",
+          "completed": false
+        },
+        {
+          "id": 3,
+          "text": "Budget planning",
+          "priority": "high",
+          "completed": true
+        },
+        {
+          "id": 4,
+          "text": "Team meeting preparation",
+          "priority": "low",
+          "completed": true
+        }
+      ],
+      "travelPlans": [
+        {
+          "id": 1,
+          "destination": "Mumbai",
+          "purpose": "Client Meeting",
+          "date": "2024-01-15",
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "destination": "Delhi",
+          "purpose": "Business Conference",
+          "date": "2024-01-20",
+          "status": "upcoming"
+        }
+      ]
+    },
+    "partners": [
+      {
+        "uniqueId": "P001",
+        "id": "P001",
+        "name": "ABC Corporation",
+        "category": "primary",
+        "status": "active",
+        "amount": 250000,
+        "joinDate": "2023-05-15"
+      },
+      {
+        "uniqueId": "P002",
+        "id": "P002",
+        "name": "XYZ Ltd",
+        "category": "primary",
+        "status": "active",
+        "amount": 180000,
+        "joinDate": "2023-08-22"
+      },
+      {
+        "uniqueId": "P003",
+        "id": "P003",
+        "name": "Tech Solutions Inc",
+        "category": "secondary",
+        "status": "active",
+        "amount": 120000,
+        "joinDate": "2023-11-10"
+      },
+      {
+        "uniqueId": "P004",
+        "id": "P004",
+        "name": "Innovate Partners",
+        "category": "trial",
+        "status": "active",
+        "amount": 50000,
+        "joinDate": "2024-01-05"
+      },
+      {
+        "uniqueId": "P005",
+        "id": "P005",
+        "name": "Global Enterprises",
+        "category": "primary",
+        "status": "inactive",
+        "amount": 0,
+        "joinDate": "2023-03-18"
+      }
+    ],
+    "teamPerformance": 85
+  },
+  "defaultReportData": {
+    "dsr": {
+      "totalTargets": 580000,
+      "totalAchieved": 488000,
+      "completionRate": 84
+    },
+    "activities": {
+      "weeklyCompletionRate": 75,
+      "assignedCompletionRate": 67
+    },
+    "partners": {
+      "totalPartners": 5,
+      "activePartners": 4,
+      "inactivePartners": 1,
+      "primaryPartners": 3,
+      "secondaryPartners": 1,
+      "trialPartners": 1,
+      "totalRevenue": 600000
+    }
+  }
+}
