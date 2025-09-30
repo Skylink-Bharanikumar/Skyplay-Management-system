@@ -1,10 +1,52 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { metrics } from "../utils/constants";
-import PerformanceBar from "./PerformanceBar";
-import axios from "axios";
+import {
+  dummyZonalManagers,
+  dummyDistricts,
+  dummyTaluks,
+  dummyAsmData,
+} from "../data/dummyData";
 
-// API function to fetch ASM report
+// Generate dummy historical data - Updated for monthly data
+const generateHistoricalData = () => {
+  const data = [];
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  
+  for (let i = 0; i < 6; i++) {
+    const date = new Date();
+    date.setMonth(date.getMonth() - i);
+    const monthStr = months[date.getMonth()];
+    const year = date.getFullYear();
+    
+    const entry = {
+      date: `${monthStr} ${year}`,
+      month: monthStr,
+      year: year,
+      remarks: `${monthStr} ${year} monthly performance report`,
+      ...Object.fromEntries(
+        metrics.flatMap((m) => {
+          const target = Math.floor(Math.random() * 1000) + 500;
+          const achieved = Math.floor(Math.random() * target * 1.2);
+          return [
+            [`${m.key}_target`, target],
+            [`${m.key}_achieved`, achieved],
+          ];
+        })
+      ),
+    };
+    data.push(entry);
+  }
+  return data;
+};
+
+// ============================================
+// API FUNCTION - CURRENTLY COMMENTED OUT
+// ============================================
+/*
 const fetchAsmReport = async () => {
   try {
     const token = sessionStorage.getItem("token");
@@ -16,14 +58,344 @@ const fetchAsmReport = async () => {
     });
 
     if (response.data) {
-      return response.data; // returns { asmName, date, metrics }
+      return response.data;
     } else {
       throw new Error("No data found");
     }
   } catch (error) {
     console.error("API Error:", error);
-    throw new Error("Failed to fetch ASM report");
+    return dummyAsmData;
   }
+};
+*/
+
+// ============================================
+// TEMPORARY: Using Dummy Data Directly
+// ============================================
+const fetchAsmReport = async () => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(dummyAsmData);
+    }, 500);
+  });
+};
+
+const PerformanceBar = ({ target, achieved }) => {
+  const percentage = Math.min(100, Math.round((achieved / target) * 100));
+  
+  return (
+    <div className="w-full bg-gray-200 rounded-full h-1.5 sm:h-2 overflow-hidden">
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: `${percentage}%` }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className={`h-full rounded-full ${
+          percentage >= 100
+            ? "bg-gradient-to-r from-green-500 to-green-600"
+            : percentage >= 75
+            ? "bg-gradient-to-r from-yellow-500 to-yellow-600"
+            : "bg-gradient-to-r from-red-500 to-red-600"
+        }`}
+      />
+    </div>
+  );
+};
+
+// Modern Date Range Picker Component - Enhanced and Optimized
+const DateRangePicker = ({ dateRange, setDateRange, onClose }) => {
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(new Date());
+  const [startYear, setStartYear] = useState(new Date().getFullYear());
+  const [endYear, setEndYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    if (dateRange) {
+      const [start, end] = dateRange.split(" to ");
+      if (start) setStartDate(new Date(start));
+      if (end) setEndDate(new Date(end));
+    }
+  }, [dateRange]);
+
+  useEffect(() => {
+    setStartYear(startDate.getFullYear());
+  }, [startDate]);
+
+  useEffect(() => {
+    setEndYear(endDate.getFullYear());
+  }, [endDate]);
+
+  const formatDate = useCallback((date) => {
+    return date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric' 
+    });
+  }, []);
+
+  const getQuickRanges = useMemo(() => {
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const thisWeekStart = new Date(today);
+    thisWeekStart.setDate(today.getDate() - today.getDay());
+    const thisWeekEnd = new Date(thisWeekStart);
+    thisWeekEnd.setDate(thisWeekStart.getDate() + 6);
+
+    const lastWeekStart = new Date(thisWeekStart);
+    lastWeekStart.setDate(thisWeekStart.getDate() - 7);
+    const lastWeekEnd = new Date(lastWeekStart);
+    lastWeekEnd.setDate(lastWeekStart.getDate() + 6);
+
+    const thisMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const thisMonthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
+
+    return [
+      { label: "Today", start: today, end: today },
+      { label: "Yesterday", start: yesterday, end: yesterday },
+      { label: "This Week", start: thisWeekStart, end: thisWeekEnd },
+      { label: "Last Week", start: lastWeekStart, end: lastWeekEnd },
+      { label: "This Month", start: thisMonthStart, end: thisMonthEnd },
+      { label: "Last Month", start: lastMonthStart, end: lastMonthEnd },
+    ];
+  }, []);
+
+  const handleQuickRange = useCallback((range) => {
+    setStartDate(range.start);
+    setEndDate(range.end);
+  }, []);
+
+  const applyDateRange = useCallback(() => {
+    setDateRange(`${formatDate(startDate)} to ${formatDate(endDate)}`);
+    onClose();
+  }, [startDate, endDate, formatDate, setDateRange, onClose]);
+
+  const clearDateRange = useCallback(() => {
+    setDateRange("");
+    onClose();
+  }, [setDateRange, onClose]);
+
+  // Generate year options (10 years back and 2 years forward)
+  const yearOptions = useMemo(() => {
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let i = currentYear - 10; i <= currentYear + 2; i++) {
+      years.push(i);
+    }
+    return years;
+  }, []);
+
+  const renderCalendar = useCallback((date, setDate, year, setYear, isStart = true) => {
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startingDay = firstDay.getDay();
+
+    const days = [];
+    for (let i = 0; i < startingDay; i++) {
+      days.push(null);
+    }
+    for (let i = 1; i <= lastDay.getDate(); i++) {
+      days.push(new Date(year, month, i));
+    }
+
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    const navigateMonth = (direction) => {
+      const newDate = new Date(date);
+      newDate.setFullYear(year);
+      newDate.setMonth(newDate.getMonth() + direction);
+      setDate(newDate);
+      setYear(newDate.getFullYear());
+    };
+
+    const handleYearChange = (newYear) => {
+      const newDate = new Date(date);
+      newDate.setFullYear(parseInt(newYear));
+      setDate(newDate);
+      setYear(parseInt(newYear));
+    };
+
+    return (
+      <div className="bg-white rounded-lg p-3 sm:p-4 shadow-sm border border-gray-200">
+        <div className="flex items-center justify-between mb-3 sm:mb-4">
+          <button
+            onClick={() => navigateMonth(-1)}
+            className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            type="button"
+          >
+            <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <span className="font-semibold text-gray-800 text-sm sm:text-base">
+              {monthNames[month]}
+            </span>
+            <select
+              value={year}
+              onChange={(e) => handleYearChange(e.target.value)}
+              className="font-semibold text-gray-800 bg-transparent border border-gray-300 rounded px-1.5 sm:px-2 py-1 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-red-500"
+            >
+              {yearOptions.map(y => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+          <button
+            onClick={() => navigateMonth(1)}
+            className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            type="button"
+          >
+            <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-1.5 sm:mb-2">
+          {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => (
+            <div key={day} className="text-center text-xs font-medium text-gray-500 py-1">
+              {day}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
+          {days.map((day, index) => (
+            <button
+              key={index}
+              onClick={() => day && setDate(day)}
+              disabled={!day}
+              type="button"
+              className={`h-6 sm:h-8 text-xs sm:text-sm rounded transition-all ${
+                day
+                  ? day.toDateString() === date.toDateString()
+                    ? "bg-red-500 text-white shadow-md"
+                    : "hover:bg-gray-100 text-gray-700"
+                  : "text-transparent"
+              } ${
+                day && day >= startDate && day <= endDate
+                  ? "bg-red-50 text-red-600"
+                  : ""
+              }`}
+            >
+              {day ? day.getDate() : ""}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }, [startDate, endDate, yearOptions]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className="fixed inset-0 bg-white/20 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
+        className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-xs sm:max-w-2xl lg:max-w-4xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden mx-2 sm:mx-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200">
+          <div>
+            <h3 className="text-lg sm:text-xl font-bold text-gray-800">Select Date Range</h3>
+            <p className="text-gray-600 text-sm sm:text-base mt-1">
+              {formatDate(startDate)} → {formatDate(endDate)}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 transition-colors p-1 sm:p-2"
+            type="button"
+          >
+            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="p-3 sm:p-6 overflow-y-auto max-h-[calc(95vh-140px)] sm:max-h-[calc(90vh-140px)]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+            {/* Quick Ranges */}
+            <div className="lg:col-span-1">
+              <h4 className="font-semibold text-gray-800 text-sm sm:text-base mb-3 sm:mb-4">Quick Ranges</h4>
+              <div className="space-y-1.5 sm:space-y-2">
+                {getQuickRanges.map((range, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleQuickRange(range)}
+                    type="button"
+                    className="w-full text-left px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50 transition-all duration-200"
+                  >
+                    <div className="font-medium text-gray-800 text-sm sm:text-base">{range.label}</div>
+                    <div className="text-xs sm:text-sm text-gray-600">
+                      {formatDate(range.start)} - {formatDate(range.end)}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Calendars */}
+            <div className="lg:col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                    Start Date
+                  </label>
+                  {renderCalendar(startDate, setStartDate, startYear, setStartYear, true)}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                    End Date
+                  </label>
+                  {renderCalendar(endDate, setEndDate, endYear, setEndYear, false)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-between items-center p-4 sm:p-6 border-t border-gray-200 bg-gray-50">
+          <button
+            onClick={clearDateRange}
+            type="button"
+            className="px-4 sm:px-6 py-1.5 sm:py-2 text-gray-600 hover:text-gray-800 font-medium transition-colors text-sm sm:text-base"
+          >
+            Clear
+          </button>
+          <div className="space-x-2 sm:space-x-3">
+            <button
+              onClick={onClose}
+              type="button"
+              className="px-4 sm:px-6 py-1.5 sm:py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors text-sm sm:text-base"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={applyDateRange}
+              type="button"
+              className="px-4 sm:px-6 py-1.5 sm:py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 font-medium transition-colors shadow-md text-sm sm:text-base"
+            >
+              Apply Range
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
 };
 
 export default function DSRFormContent({
@@ -31,119 +403,85 @@ export default function DSRFormContent({
   setDsrData,
   setTeamPerformance,
 }) {
-  const [formData, setFormData] = useState(
-    dsrData && Object.keys(dsrData).length > 0
-      ? dsrData
-      : {
-          date: new Date().toISOString().split("T")[0],
-          remarks: "",
-          ...Object.fromEntries(
-            metrics.flatMap((m) => [
-              [`${m.key}_target`, ""],
-              [`${m.key}_achieved`, ""],
-            ])
-          ),
-        }
-  );
+  const [historicalData, setHistoricalData] = useState(generateHistoricalData());
+  const [showDSRModal, setShowDSRModal] = useState(false);
+  const [currentFormData, setCurrentFormData] = useState({
+    date: new Date().toISOString().split("T")[0],
+    remarks: "",
+    ...Object.fromEntries(
+      metrics.flatMap((m) => [
+        [`${m.key}_target`, ""],
+        [`${m.key}_achieved`, ""],
+      ])
+    ),
+  });
 
   const [lockedTargets, setLockedTargets] = useState(false);
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [dateRange, setDateRange] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [asmData, setAsmData] = useState(null);
   const [error, setError] = useState(null);
+  const [showZmModal, setShowZmModal] = useState(false);
+  const [showDistrictsModal, setShowDistrictsModal] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
-  // Fetch ASM data when component mounts or date range changes
+  // Calculate achieved metrics count - Memoized
+  const achievedMetricsCount = useMemo(() => {
+    return metrics.filter(metric => {
+      const achieved = currentFormData[`${metric.key}_achieved`];
+      return achieved && achieved !== "" && achieved !== "0";
+    }).length;
+  }, [currentFormData]);
+
+  // Load data on component mount
   useEffect(() => {
-    const loadAsmData = async () => {
-      if (fromDate && toDate) {
-        setIsLoading(true);
-        setError(null);
-        try {
-          const data = await fetchAsmReport();
-          setAsmData(data);
-          
-          // Auto-populate targets from API if available and targets aren't locked
-          if (!lockedTargets && data.metrics) {
-            const updatedFormData = { ...formData };
-            metrics.forEach(metric => {
-              const apiTarget = data.metrics[metric.key];
-              if (apiTarget !== undefined && apiTarget !== null) {
-                updatedFormData[`${metric.key}_target`] = apiTarget.toString();
-              }
-            });
-            setFormData(updatedFormData);
-          }
-        } catch (err) {
-          setError("Failed to load targets from zonal manager");
-          console.error("Error loading ASM data:", err);
-        } finally {
-          setIsLoading(false);
-        }
+    const loadInitialData = async () => {
+      setIsLoading(true);
+      try {
+        const data = await fetchAsmReport();
+        setAsmData(data);
+        setIsLoading(false);
+      } catch (err) {
+        console.error("Error loading initial data:", err);
+        setError("Failed to load data");
+        setIsLoading(false);
       }
     };
 
-    loadAsmData();
-  }, [fromDate, toDate, lockedTargets]);
+    loadInitialData();
+  }, []);
 
-  // Sync + Calculate team performance
-  useEffect(() => {
-    setDsrData(formData);
-    const totalTargets = metrics.reduce(
-      (sum, m) => sum + (Number(formData[`${m.key}_target`]) || 0),
-      0
-    );
-    const totalAchieved = metrics.reduce(
-      (sum, m) => sum + (Number(formData[`${m.key}_achieved`]) || 0),
-      0
-    );
-    const overallPercentage =
-      totalTargets > 0
-        ? Math.min(100, Math.round((totalAchieved / totalTargets) * 100))
-        : 0;
-    setTeamPerformance(overallPercentage);
-  }, [formData, setDsrData, setTeamPerformance]);
+  // Filter historical data based on date range - Memoized
+  const filteredData = useMemo(() => {
+    return historicalData.filter((entry) => {
+      if (!dateRange) return true;
+      
+      const [startStr, endStr] = dateRange.split(" to ");
+      if (!startStr || !endStr) return true;
+      
+      const startDate = new Date(startStr);
+      const endDate = new Date(endStr);
+      const entryDate = new Date(`${entry.month} 1, ${entry.year}`);
+      
+      return entryDate >= startDate && entryDate <= endDate;
+    });
+  }, [historicalData, dateRange]);
 
-  // Summary numbers
-  const totalTargets = metrics.reduce(
-    (sum, m) => sum + (Number(formData[`${m.key}_target`]) || 0),
-    0
-  );
-  const totalAchieved = metrics.reduce(
-    (sum, m) => sum + (Number(formData[`${m.key}_achieved`]) || 0),
-    0
-  );
-  const totalCompleted = metrics.filter(
-    (m) =>
-      Number(formData[`${m.key}_target`]) &&
-      Number(formData[`${m.key}_achieved`]) >=
-        Number(formData[`${m.key}_target`])
-  ).length;
-
-  const overallPercentage =
-    totalTargets > 0
-      ? Math.min(100, Math.round((totalAchieved / totalTargets) * 100))
-      : 0;
-
-  // Handlers
-  const handleChange = (e) => {
+  const handleChange = useCallback((e) => {
     const { name, value } = e.target;
     if (lockedTargets && name.endsWith("_target")) return;
-    setFormData({ ...formData, [name]: value });
-  };
+    setCurrentFormData(prev => ({ ...prev, [name]: value }));
+  }, [lockedTargets]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = useCallback((e) => {
     e.preventDefault();
     if (!lockedTargets) {
       setLockedTargets(true);
     } else {
-      alert("✅ DSR submitted successfully!");
-    }
-  };
-
-  const handleResetForm = () => {
-    if (window.confirm("Are you sure you want to reset all fields?")) {
-      setFormData({
+      const updatedHistory = [currentFormData, ...historicalData];
+      setHistoricalData(updatedHistory);
+      
+      setCurrentFormData({
         date: new Date().toISOString().split("T")[0],
         remarks: "",
         ...Object.fromEntries(
@@ -154,185 +492,93 @@ export default function DSRFormContent({
         ),
       });
       setLockedTargets(false);
-      setAsmData(null);
+      setShowDSRModal(false);
+      alert("✅ DSR submitted successfully!");
     }
-  };
+  }, [lockedTargets, currentFormData, historicalData]);
 
-  const handleDownloadCSV = () => {
-    const rows = [
-      ["Metric", "Target", "Achieved", "Target Set By Zonal Manager"],
-      ...metrics.map((m) => [
-        m.label,
-        formData[`${m.key}_target`] || 0,
-        formData[`${m.key}_achieved`] || 0,
-        asmData?.metrics?.[m.key] || "N/A",
-      ]),
-    ];
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      rows.map((row) => row.join(",")).join("\n");
-    const link = document.createElement("a");
-    link.href = encodeURI(csvContent);
-    link.download = `dsr_report_${formData.date}.csv`;
-    link.click();
-  };
-
-  const handleApplyTargets = async () => {
-    if (!fromDate || !toDate) {
-      alert("Please select both From and To dates first");
-      return;
-    }
-
+  const handleApplyTargets = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
       const data = await fetchAsmReport();
-      setAsmData(data);
+      const updatedFormData = { ...currentFormData };
       
-      // Populate targets from API
-      const updatedFormData = { ...formData };
-      metrics.forEach(metric => {
-        const apiTarget = data.metrics[metric.key];
+      metrics.forEach((metric) => {
+        const apiTarget = data.metrics?.[metric.key];
         if (apiTarget !== undefined && apiTarget !== null) {
           updatedFormData[`${metric.key}_target`] = apiTarget.toString();
         }
       });
-      setFormData(updatedFormData);
       
+      setCurrentFormData(updatedFormData);
+      setIsLoading(false);
       alert("Targets applied successfully from zonal manager!");
     } catch (err) {
       setError("Failed to load targets from zonal manager");
-      console.error("Error applying targets:", err);
-    } finally {
       setIsLoading(false);
     }
-  };
+  }, [currentFormData]);
 
-  // Animation variants
+  const handleOpenDSRForm = useCallback(() => {
+    setCurrentFormData({
+      date: new Date().toISOString().split("T")[0],
+      remarks: "",
+      ...Object.fromEntries(
+        metrics.flatMap((m) => [
+          [`${m.key}_target`, ""],
+          [`${m.key}_achieved`, ""],
+        ])
+      ),
+    });
+    setLockedTargets(false);
+    setShowDSRModal(true);
+  }, []);
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
+      transition: { staggerChildren: 0.08 },
+    },
   };
 
   const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
+    hidden: { opacity: 0, y: 10 },
     visible: {
-      y: 0,
       opacity: 1,
-      transition: {
-        duration: 0.5
-      }
-    }
+      y: 0,
+      transition: { duration: 0.3, ease: "easeOut" },
+    },
   };
 
-  const cardVariants = {
-    hidden: { scale: 0.95, opacity: 0 },
-    visible: {
-      scale: 1,
-      opacity: 1,
-      transition: {
-        duration: 0.4
-      }
-    }
-  };
+  if (isLoading && !asmData) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-red-500 mx-auto mb-3 sm:mb-4"></div>
+          <p className="text-gray-600 text-sm sm:text-base">Loading data...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <motion.div 
-      className="p-6 space-y-6"
+    <motion.div
+      className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      {/* Date Range Filter */}
+      {/* Header Section */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border border-gray-100 w-full max-w-full mx-auto"
-      >
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="w-full sm:w-auto">
-            <h2 className="text-lg font-semibold text-gray-800 mb-1">📅 Date Filter</h2>
-            <p className="text-sm text-gray-600">View records for specific date ranges</p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            {/* From Date */}
-            <div className="w-full sm:w-auto">
-              <label className="block text-sm font-medium text-gray-700 mb-2">From</label>
-              <input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="w-full sm:w-40 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
-              />
-            </div>
-
-            {/* To Date */}
-            <div className="w-full sm:w-auto">
-              <label className="block text-sm font-medium text-gray-700 mb-2">To</label>
-              <input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="w-full sm:w-40 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
-              />
-            </div>
-
-            {/* Apply Targets Button */}
-            <div className="w-full sm:w-auto flex items-end">
-              <motion.button
-                type="button"
-                onClick={handleApplyTargets}
-                disabled={isLoading || !fromDate || !toDate}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="w-full sm:w-auto bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-medium py-2 px-4 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? "Loading..." : "Apply Zonal Targets"}
-              </motion.button>
-            </div>
-          </div>
-        </div>
-
-        {/* Error Message */}
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg"
-          >
-            <p className="text-red-700 text-sm">{error}</p>
-          </motion.div>
-        )}
-
-        {/* ASM Data Info */}
-        {asmData && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg"
-          >
-            <p className="text-green-700 text-sm">
-              ✅ Targets loaded from Zonal Manager: <strong>{asmData.asmName}</strong> 
-              {asmData.date && ` for ${new Date(asmData.date).toLocaleDateString()}`}
-            </p>
-          </motion.div>
-        )}
-      </motion.div>
-
-      {/* Summary */}
-      <motion.div 
-        variants={cardVariants}
-        className="bg-gradient-to-r from-red-50 to-indigo-50 rounded-xl shadow-lg p-6 border border-gray-100 sticky top-16 z-10"
+        className="bg-gradient-to-r from-red-50 to-indigo-50 rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-100"
       >
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
-          <div>
-            <motion.h1 
-              className="text-4xl md:text-5xl font-bold text-gray-800 mb-3"
+          <div className="mb-4 md:mb-0">
+            <motion.h1
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 mb-2 sm:mb-3"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.1 }}
@@ -340,7 +586,7 @@ export default function DSRFormContent({
               Daily Sales{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-500 relative">
                 Report
-                <motion.span 
+                <motion.span
                   className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-600"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
@@ -348,278 +594,650 @@ export default function DSRFormContent({
                 />
               </span>
             </motion.h1>
-            <p className="text-gray-600">
-              Track and submit your daily performance for {formData.date}
-              {asmData && ` | Targets set by: ${asmData.asmName}`}
+            <p className="text-gray-600 text-sm sm:text-base">
+              Track and view your daily performance reports
+              {asmData?.zonalManager?.name && ` | Targets set by: ${asmData.zonalManager.name}`}
             </p>
           </div>
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="mt-4 md:mt-0"
+          <motion.button
+            onClick={handleOpenDSRForm}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="w-full md:w-auto bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-medium py-2.5 sm:py-3 px-4 sm:px-6 rounded-lg shadow-lg transition-all text-sm sm:text-base"
           >
-            <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-              lockedTargets 
-                ? "bg-red-100 text-red-800" 
-                : "bg-yellow-100 text-yellow-800"
-            }`}>
-              {lockedTargets ? "Targets Locked 🔒" : "Editing Targets ✏️"}
-            </span>
-          </motion.div>
+            📝 Fill DSR Form
+          </motion.button>
         </div>
 
-        <motion.div 
-          className="grid grid-cols-2 md:grid-cols-4 gap-4"
+        <motion.div
+          className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"
           variants={containerVariants}
         >
           <motion.div variants={itemVariants}>
             <SummaryCard
-              label="Targets Set by Zonal Manager"
-              value={totalTargets}
+              label="Zonal Manager"
+              value={asmData?.zonalManager?.name || "Not Assigned"}
               color="red"
-              icon="🎯"
-              subLabel={asmData ? `By: ${asmData.asmName}` : "Not loaded"}
+              icon="👨‍💼"
+              subLabel={
+                asmData?.zonalManager?.zone
+                  ? `Zone: ${asmData.zonalManager.zone}`
+                  : "Click to view"
+              }
+              onClick={() => setShowZmModal(true)}
+              clickable={true}
             />
           </motion.div>
           <motion.div variants={itemVariants}>
             <SummaryCard
-              label="Total Achieved"
-              value={totalAchieved}
+              label="Total Districts"
+              value={asmData?.districts?.length || 0}
               color="red"
-              icon="✅"
+              icon="🗺️"
+              subLabel="Click to view districts"
+              onClick={() => setShowDistrictsModal(true)}
+              clickable={true}
             />
           </motion.div>
           <motion.div variants={itemVariants}>
             <SummaryCard
-              label="Metrics Completed"
-              value={`${totalCompleted}/${metrics.length}`}
-              color="purple"
-              icon="📈"
-            />
-          </motion.div>
-          <motion.div variants={itemVariants}>
-            <SummaryCard
-              label="Overall Progress"
-              value={`${overallPercentage}%`}
+              label="Day Opening"
+              value={asmData?.dayOpeningTime || "09:00 AM"}
               color="amber"
-              icon="🚀"
+              icon="🌅"
+              subLabel="Target set time"
+            />
+          </motion.div>
+          <motion.div variants={itemVariants}>
+            <SummaryCard
+              label="Day Closing"
+              value={asmData?.dayClosingTime || "06:00 PM"}
+              color="purple"
+              icon="🌆"
+              subLabel="Report submit time"
+            />
+          </motion.div>
+          <motion.div variants={itemVariants} className="xs:col-span-2 sm:col-span-1">
+            <SummaryCard
+              label="Overall Metrics"
+              value={`${achievedMetricsCount}/${metrics.length}`}
+              color="purple"
+              icon="📊"
+              subLabel="Metrics achieved"
             />
           </motion.div>
         </motion.div>
       </motion.div>
 
-      {/* Form */}
-      <motion.div 
-        variants={cardVariants}
-        className="bg-white rounded-xl shadow-lg p-6 border border-gray-100"
+      {/* Date Range Filter */}
+      <motion.div
+        variants={itemVariants}
+        className="bg-white rounded-lg sm:rounded-xl shadow-lg p-3 sm:p-4 md:p-6 border border-gray-100"
       >
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4 md:mb-0">📝 DSR Entry Form</h2>
-          <div className="flex gap-3">
-            <motion.button
-              onClick={handleResetForm}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors text-sm font-medium"
-            >
-              Reset Form
-            </motion.button>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
+          <div className="w-full sm:w-auto">
+            <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-1">
+              📅 Date Range Filter
+            </h2>
+            <p className="text-gray-600 text-xs sm:text-sm">
+              View records for specific date ranges
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+            <div className="w-full sm:w-auto">
+              <label className="block text-sm font-medium text-gray-700 mb-1.5 sm:mb-2 text-xs sm:text-sm">
+                Selected Range
+              </label>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowDatePicker(true)}
+                  className="w-full sm:w-48 md:w-64 border border-gray-300 rounded-lg px-3 sm:px-4 py-2 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all text-left bg-white hover:bg-gray-50 text-xs sm:text-sm"
+                >
+                  {dateRange || "Select date range..."}
+                </button>
+              </div>
+            </div>
+
+            <div className="w-full sm:w-auto flex items-end">
+              <motion.button
+                type="button"
+                onClick={() => setDateRange("")}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full sm:w-auto bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2 px-3 sm:px-4 rounded-lg transition-all text-xs sm:text-sm"
+              >
+                Clear Filter
+              </motion.button>
+            </div>
           </div>
         </div>
+      </motion.div>
 
-        <form className="space-y-8" onSubmit={handleSubmit}>
-          {/* Date + remarks */}
-          <motion.div 
-            variants={itemVariants}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-          >
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Report Date
-              </label>
-              <input
-                type="date"
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
-                required
-                disabled={lockedTargets}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Remarks & Notes
-              </label>
-              <input
-                type="text"
-                name="remarks"
-                value={formData.remarks}
-                onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all"
-                placeholder="Add notes or comments..."
-              />
-            </div>
-          </motion.div>
+      {/* Monthly Data Table */}
+      <motion.div
+        variants={itemVariants}
+        className="bg-white rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 border border-gray-100"
+      >
+        <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 sm:mb-6">
+          📊 Monthly DSR History ({filteredData.length} records)
+        </h2>
 
-          {/* Metrics Table */}
-          <motion.div variants={itemVariants} className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-gradient-to-r from-gray-50 to-gray-100">
-                  <Th>Metric</Th>
-                  <Th className="text-center">Target Set by ZM</Th>
-                  <Th className="text-center">Your Target</Th>
-                  <Th className="text-center">Achieved</Th>
-                  <Th className="text-center">Progress</Th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                <AnimatePresence>
-                  {metrics.map((metric, index) => {
-                    const target = formData[`${metric.key}_target`];
-                    const achieved = formData[`${metric.key}_achieved`];
-                    const zmTarget = asmData?.metrics?.[metric.key];
-                    const percentage = calculatePercentage(target, achieved);
-
-                    return (
-                      <motion.tr
-                        key={metric.key}
-                        className="hover:bg-gray-50 transition-colors"
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                      >
-                        <td className="px-4 py-4">
-                          <div className="flex items-center">
-                            <span className="mr-3 text-xl">{metric.icon}</span>
-                            <div>
-                              <span className="text-sm font-medium text-gray-700 block">
-                                {metric.label}
-                              </span>
+        {filteredData.length === 0 ? (
+          <div className="text-center py-8 sm:py-12">
+            <p className="text-gray-500 text-sm sm:text-lg">No monthly records found for the selected date range</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto -mx-2 sm:-mx-0">
+            <div className="min-w-full inline-block align-middle">
+              <div className="overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead>
+                    <tr className="bg-gradient-to-r from-gray-50 to-gray-100">
+                      <Th>Month</Th>
+                      <Th>Remarks</Th>
+                      {metrics.map((metric) => (
+                        <th key={metric.key} className="px-2 sm:px-3 py-3 text-center">
+                          <div className="flex flex-col items-center">
+                            <span className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                              {metric.label}
+                            </span>
+                            <div className="flex justify-between w-full mt-1 sm:mt-2 px-1 sm:px-2">
+                              <span className="text-xs text-gray-500">T</span>
+                              <span className="text-xs text-gray-500">A</span>
                             </div>
                           </div>
-                        </td>
-                        <td className="px-4 py-4 text-center">
-                          <span className={`font-medium ${
-                            zmTarget !== undefined ? 'text-green-600' : 'text-gray-400'
-                          }`}>
-                            {zmTarget !== undefined ? zmTarget : 'N/A'}
-                          </span>
-                        </td>
-                        <td className="px-4 py-4">
-                          <Input
-                            type="number"
-                            name={`${metric.key}_target`}
-                            value={target}
-                            onChange={handleChange}
-                            disabled={lockedTargets}
-                            placeholder={zmTarget !== undefined ? zmTarget.toString() : "0"}
-                          />
-                        </td>
-                        <td className="px-4 py-4">
-                          <Input
-                            type="number"
-                            name={`${metric.key}_achieved`}
-                            value={achieved}
-                            onChange={handleChange}
-                            disabled={!lockedTargets}
-                          />
-                        </td>
-                        <td className="px-4 py-4">
-                          {target && achieved && (
-                            <div className="flex items-center justify-center space-x-3">
-                              <div className="w-24">
-                                <PerformanceBar
-                                  target={target}
-                                  achieved={achieved}
-                                />
+                        </th>
+                      ))}
+                      <Th className="text-center">Overall</Th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {filteredData.map((entry, index) => {
+                      const totalTargets = metrics.reduce(
+                        (sum, m) => sum + (Number(entry[`${m.key}_target`]) || 0),
+                        0
+                      );
+                      const totalAchieved = metrics.reduce(
+                        (sum, m) => sum + (Number(entry[`${m.key}_achieved`]) || 0),
+                        0
+                      );
+                      const overallPercentage =
+                        totalTargets > 0
+                          ? Math.min(100, Math.round((totalAchieved / totalTargets) * 100))
+                          : 0;
+
+                      return (
+                        <motion.tr
+                          key={index}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.05 }}
+                          className="hover:bg-gray-50 transition-colors"
+                        >
+                          <td className="px-2 sm:px-3 py-3 whitespace-nowrap">
+                            <div>
+                              <span className="font-semibold text-gray-800 text-sm sm:text-base">
+                                {entry.date.split(' ')[0]}
+                              </span>
+                              <div className="text-xs text-gray-500">{entry.date.split(' ')[1]}</div>
+                            </div>
+                          </td>
+                          <td className="px-2 sm:px-3 py-3 max-w-[120px] sm:max-w-none">
+                            <span className="text-xs sm:text-sm text-gray-600 truncate block">{entry.remarks}</span>
+                          </td>
+                          {metrics.map((metric) => {
+                            const target = entry[`${metric.key}_target`];
+                            const achieved = entry[`${metric.key}_achieved`];
+                            const percentage = calculatePercentage(target, achieved);
+
+                            return (
+                              <td key={metric.key} className="px-1 sm:px-2 py-3">
+                                <div className="flex flex-col items-center space-y-1.5 sm:space-y-2">
+                                  <div className="flex justify-between w-full text-xs px-1">
+                                    <span className="font-bold text-gray-800 bg-gray-100 px-1 py-0.5 rounded text-xs">
+                                      {target}
+                                    </span>
+                                    <span className="font-bold text-gray-800 bg-gray-100 px-1 py-0.5 rounded text-xs">
+                                      {achieved}
+                                    </span>
+                                  </div>
+                                  <div className="w-full px-1">
+                                    <PerformanceBar target={target} achieved={achieved} />
+                                  </div>
+                                  <span
+                                    className={`text-xs font-bold px-1.5 py-0.5 rounded ${
+                                      percentage >= 100
+                                        ? "bg-green-100 text-green-800"
+                                        : percentage >= 75
+                                        ? "bg-yellow-100 text-yellow-800"
+                                        : "bg-red-100 text-red-800"
+                                    }`}
+                                  >
+                                    {percentage}%
+                                  </span>
+                                </div>
+                              </td>
+                            );
+                          })}
+                          <td className="px-2 sm:px-3 py-3 text-center">
+                            <div className="flex flex-col items-center space-y-1.5 sm:space-y-2">
+                              <div className="text-center">
+                                <span className="text-sm sm:text-base font-bold text-gray-800">
+                                  {overallPercentage}%
+                                </span>
+                                <div className="text-xs text-gray-600 mt-0.5">
+                                  {totalAchieved} / {totalTargets}
+                                </div>
                               </div>
-                              <span className={`text-sm font-medium ${
-                                percentage >= 100 ? 'text-red-600' : 
-                                percentage >= 75 ? 'text-yellow-600' : 'text-red-600'
-                              }`}>
-                                {percentage}%
+                              <div className="w-16 sm:w-20">
+                                <PerformanceBar target={totalTargets} achieved={totalAchieved} />
+                              </div>
+                              <span
+                                className={`text-xs font-bold px-1.5 py-0.5 rounded ${
+                                  overallPercentage >= 100
+                                    ? "bg-green-100 text-green-800"
+                                    : overallPercentage >= 75
+                                    ? "bg-yellow-100 text-yellow-800"
+                                    : "bg-red-100 text-red-800"
+                                }`}
+                              >
+                                Overall
                               </span>
                             </div>
-                          )}
-                        </td>
-                      </motion.tr>
-                    );
-                  })}
-                </AnimatePresence>
-              </tbody>
-            </table>
-          </motion.div>
+                          </td>
+                        </motion.tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+      </motion.div>
 
-          {/* Buttons */}
-          <motion.div 
-            variants={itemVariants}
-            className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4"
+      {/* Date Range Picker Modal */}
+      <AnimatePresence>
+        {showDatePicker && (
+          <DateRangePicker
+            dateRange={dateRange}
+            setDateRange={setDateRange}
+            onClose={() => setShowDatePicker(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* DSR Form Modal */}
+      <AnimatePresence>
+        {showDSRModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-white/20 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4"
+            onClick={() => setShowDSRModal(false)}
           >
-            <motion.button
-              type="submit"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full md:w-auto bg-gradient-to-r from-red-400 to-red-500 hover:from-red-600 hover:to-red-700 text-white font-medium py-3 px-8 rounded-lg shadow-lg transition-all focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="bg-white rounded-lg sm:rounded-xl shadow-2xl w-full max-w-xs sm:max-w-2xl md:max-w-4xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden border border-gray-200 mx-2 sm:mx-4"
+              onClick={(e) => e.stopPropagation()}
             >
-              {lockedTargets ? "Submit DSR" : "Lock Targets"}
-            </motion.button>
-            <motion.button
-              type="button"
-              onClick={handleDownloadCSV}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full md:w-auto bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 text-gray-700 font-medium py-3 px-8 rounded-lg shadow transition-all border border-gray-300"
-            >
-              📥 Download CSV
-            </motion.button>
+              <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-red-50 to-indigo-50">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-800">📝 DSR Entry Form</h3>
+                  <p className="text-gray-600 text-xs sm:text-sm mt-1">
+                    Fill your daily sales report for {currentFormData.date}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowDSRModal(false)}
+                  className="text-gray-400 hover:text-gray-600 transition-colors p-1"
+                  type="button"
+                >
+                  <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="p-3 sm:p-4 md:p-6 overflow-y-auto max-h-[calc(95vh-120px)] sm:max-h-[calc(90vh-140px)]">
+                <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
+                  {/* Date + Remarks */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                        Report Date
+                      </label>
+                      <input
+                        type="date"
+                        name="date"
+                        value={currentFormData.date}
+                        onChange={handleChange}
+                        className="w-full border border-gray-300 rounded-lg px-3 sm:px-4 py-2 sm:py-3 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all text-sm sm:text-base"
+                        required
+                        disabled={lockedTargets}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                        Remarks & Notes
+                      </label>
+                      <input
+                        type="text"
+                        name="remarks"
+                        value={currentFormData.remarks}
+                        onChange={handleChange}
+                        className="w-full border border-gray-300 rounded-lg px-3 sm:px-4 py-2 sm:py-3 focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all text-sm sm:text-base"
+                        placeholder="Add notes or comments..."
+                      />
+                    </div>
+                  </div>
+
+                  {/* Apply Targets Button */}
+                  <div className="flex justify-end">
+                    <motion.button
+                      type="button"
+                      onClick={handleApplyTargets}
+                      disabled={isLoading || lockedTargets}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-medium py-2 px-4 sm:px-6 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+                    >
+                      {isLoading ? "Loading..." : "Apply Zonal Manager Targets"}
+                    </motion.button>
+                  </div>
+
+                  {error && (
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg text-sm">
+                      {error}
+                    </div>
+                  )}
+
+                  {/* Metrics Table */}
+                  <div className="overflow-x-auto -mx-2 sm:-mx-0">
+                    <div className="min-w-full inline-block align-middle">
+                      <div className="overflow-hidden">
+                        <table className="min-w-full border-collapse">
+                          <thead>
+                            <tr className="bg-gradient-to-r from-gray-50 to-gray-100">
+                              <Th>Metric</Th>
+                              <Th className="text-center">ZM Target</Th>
+                              <Th className="text-center">Your Target</Th>
+                              <Th className="text-center">Achieved</Th>
+                              <Th className="text-center">Progress</Th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200">
+                            {metrics.map((metric) => {
+                              const target = currentFormData[`${metric.key}_target`];
+                              const achieved = currentFormData[`${metric.key}_achieved`];
+                              const zmTarget = asmData?.metrics?.[metric.key];
+                              const percentage = calculatePercentage(target, achieved);
+
+                              return (
+                                <tr key={metric.key} className="hover:bg-gray-50 transition-colors">
+                                  <td className="px-2 sm:px-3 py-3 whitespace-nowrap">
+                                    <div className="flex items-center">
+                                      <span className="mr-2 text-lg sm:text-xl">{metric.icon}</span>
+                                      <span className="text-xs sm:text-sm font-medium text-gray-700">
+                                        {metric.label}
+                                      </span>
+                                    </div>
+                                  </td>
+                                  <td className="px-2 sm:px-3 py-3 text-center">
+                                    <span
+                                      className={`font-medium text-xs sm:text-sm ${
+                                        zmTarget !== undefined ? "text-green-600" : "text-gray-400"
+                                      }`}
+                                    >
+                                      {zmTarget !== undefined ? zmTarget : "N/A"}
+                                    </span>
+                                  </td>
+                                  <td className="px-2 sm:px-3 py-3">
+                                    <Input
+                                      type="number"
+                                      name={`${metric.key}_target`}
+                                      value={target}
+                                      onChange={handleChange}
+                                      disabled={lockedTargets}
+                                      placeholder={zmTarget !== undefined ? zmTarget.toString() : "0"}
+                                    />
+                                  </td>
+                                  <td className="px-2 sm:px-3 py-3">
+                                    <Input
+                                      type="number"
+                                      name={`${metric.key}_achieved`}
+                                      value={achieved}
+                                      onChange={handleChange}
+                                      disabled={!lockedTargets}
+                                    />
+                                  </td>
+                                  <td className="px-2 sm:px-3 py-3">
+                                    {target && achieved && (
+                                      <div className="flex items-center justify-center space-x-2">
+                                        <div className="w-16 sm:w-20">
+                                          <PerformanceBar target={target} achieved={achieved} />
+                                        </div>
+                                        <span
+                                          className={`text-xs font-medium px-1.5 py-0.5 rounded ${
+                                            percentage >= 100
+                                              ? "bg-green-100 text-green-800"
+                                              : percentage >= 75
+                                              ? "bg-yellow-100 text-yellow-800"
+                                              : "bg-red-100 text-red-800"
+                                          }`}
+                                        >
+                                          {percentage}%
+                                        </span>
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Form Actions */}
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-3 sm:pt-4 border-t gap-3 sm:gap-0">
+                    <div className="flex items-center space-x-2 sm:space-x-4">
+                      <span
+                        className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs font-medium ${
+                          lockedTargets
+                            ? "bg-red-100 text-red-800"
+                            : "bg-yellow-100 text-yellow-800"
+                        }`}
+                      >
+                        {lockedTargets ? "Targets Locked 🔒" : "Editing Targets ✏️"}
+                      </span>
+                      <span className="text-xs sm:text-sm text-gray-600">
+                        Metrics filled: {achievedMetricsCount}/{metrics.length}
+                      </span>
+                    </div>
+                    
+                    <motion.button
+                      type="submit"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="w-full sm:w-auto bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-medium py-2.5 sm:py-3 px-4 sm:px-6 rounded-lg shadow-lg transition-all text-sm sm:text-base"
+                    >
+                      {lockedTargets ? "Submit DSR" : "Lock Targets"}
+                    </motion.button>
+                  </div>
+                </form>
+              </div>
+            </motion.div>
           </motion.div>
-        </form>
+        )}
+
+        {/* Zonal Manager Modal */}
+        {showZmModal && (
+          <Modal onClose={() => setShowZmModal(false)} title="Zonal Manager Details">
+            {asmData?.zonalManager ? (
+              <div className="space-y-3 sm:space-y-4">
+                <div className="flex items-center space-x-3 sm:space-x-4">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center text-white text-lg sm:text-2xl font-bold">
+                    {asmData.zonalManager.name.split(" ").map((n) => n[0]).join("")}
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-800">
+                      {asmData.zonalManager.name}
+                    </h3>
+                    <p className="text-gray-600 text-sm sm:text-base">{asmData.zonalManager.zone} Zone</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
+                  <div>
+                    <span className="font-medium text-gray-700">Email:</span>
+                    <p className="text-gray-600 text-sm sm:text-base">{asmData.zonalManager.email}</p>
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Phone:</span>
+                    <p className="text-gray-600 text-sm sm:text-base">{asmData.zonalManager.phone}</p>
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Region:</span>
+                    <p className="text-gray-600 text-sm sm:text-base">{asmData.zonalManager.region}</p>
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Zone:</span>
+                    <p className="text-gray-600 text-sm sm:text-base">{asmData.zonalManager.zone}</p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-gray-600 text-sm sm:text-base">No zonal manager assigned</p>
+            )}
+          </Modal>
+        )}
+
+        {/* Districts Modal */}
+        {showDistrictsModal && (
+          <Modal onClose={() => setShowDistrictsModal(false)} title="Assigned Districts">
+            {asmData?.districts && asmData.districts.length > 0 ? (
+              <div className="space-y-3 sm:space-y-4">
+                <p className="text-gray-600 text-sm sm:text-base">Total Districts: {asmData.districts.length}</p>
+                <div className="grid gap-2 sm:gap-3 max-h-64 sm:max-h-96 overflow-y-auto">
+                  {asmData.districts.map((district) => (
+                    <div
+                      key={district.id}
+                      className="p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                    >
+                      <h4 className="font-semibold text-gray-800 text-sm sm:text-base">{district.name}</h4>
+                      <p className="text-gray-600 text-xs sm:text-sm">State: {district.state}</p>
+                      <div className="mt-1 sm:mt-2">
+                        <span className="text-xs sm:text-sm font-medium text-gray-700">Taluks:</span>
+                        <div className="flex flex-wrap gap-1 mt-0.5 sm:mt-1">
+                          {district.taluks.map((taluk, index) => (
+                            <span
+                              key={index}
+                              className="px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-xs"
+                            >
+                              {taluk}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-gray-600 text-sm sm:text-base">No districts assigned</p>
+            )}
+          </Modal>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+// Modal Component
+function Modal({ onClose, title, children }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-white/20 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.95, opacity: 0, y: 20 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.95, opacity: 0, y: 20 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="bg-white rounded-lg sm:rounded-xl shadow-2xl w-full max-w-xs sm:max-w-md max-h-[95vh] overflow-hidden border border-gray-200 mx-2 sm:mx-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-red-50 to-indigo-50">
+          <h3 className="text-base sm:text-lg font-semibold text-gray-800">{title}</h3>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 transition-colors p-1"
+            type="button"
+          >
+            <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div className="p-4 sm:p-6 overflow-y-auto max-h-[calc(95vh-80px)]">{children}</div>
       </motion.div>
     </motion.div>
   );
 }
 
-// --- UI helpers ---
-function SummaryCard({ label, value, color, icon, subLabel }) {
+// Summary Card Component
+function SummaryCard({ label, value, color, icon, subLabel, onClick, clickable = false }) {
   const colorClasses = {
     red: "from-red-50 to-red-100 border-red-200",
-    purple: "from-red-50 to-red-100 border-red-200",
-    amber: "from-red-50 to-red-100 border-red-200"
+    purple: "from-purple-50 to-purple-100 border-purple-200",
+    amber: "from-amber-50 to-amber-100 border-amber-200",
   };
 
   return (
-    <motion.div 
-      whileHover={{ y: -2, transition: { duration: 0.2 } }}
-      className={`bg-gradient-to-br ${colorClasses[color]} border rounded-xl p-4 shadow-sm`}
+    <motion.div
+      whileHover={{ y: -2, scale: 1.01, transition: { duration: 0.2 } }}
+      whileTap={clickable ? { scale: 0.98 } : {}}
+      onClick={clickable ? onClick : undefined}
+      className={`bg-gradient-to-br ${colorClasses[color]} border rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-sm ${
+        clickable ? "cursor-pointer hover:shadow-md transition-all duration-200" : ""
+      }`}
     >
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{label}</p>
-          <p className="text-2xl font-bold text-gray-800 mt-1">{value}</p>
-          {subLabel && <p className="text-xs text-gray-500 mt-1">{subLabel}</p>}
+          <p className="text-xl sm:text-2xl font-bold text-gray-800 mt-0.5 sm:mt-1">{value}</p>
+          {subLabel && <p className="text-xs text-gray-500 mt-0.5 sm:mt-1">{subLabel}</p>}
         </div>
-        <span className="text-2xl">{icon}</span>
+        <span className="text-xl sm:text-2xl">{icon}</span>
       </div>
     </motion.div>
   );
 }
 
+// Table Header Component
 function Th({ children, className = "" }) {
   return (
-    <th
-      className={`px-4 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider ${className}`}
-    >
+    <th className={`px-2 sm:px-3 py-3 text-xs font-semibold text-gray-700 uppercase tracking-wider ${className}`}>
       {children}
     </th>
   );
 }
 
+// Input Component
 function Input({ type, name, value, onChange, disabled, placeholder }) {
   return (
     <motion.input
-      whileFocus={{ scale: 1.02 }}
+      whileFocus={{ scale: 1.01 }}
       type={type}
       name={name}
       value={value}
@@ -627,12 +1245,12 @@ function Input({ type, name, value, onChange, disabled, placeholder }) {
       min="0"
       disabled={disabled}
       placeholder={placeholder || "0"}
-      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-center focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
+      className="w-full border border-gray-300 rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-center focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all disabled:bg-gray-100 disabled:cursor-not-allowed text-sm sm:text-base"
     />
   );
 }
 
-// --- Utility ---
+// Utility function
 function calculatePercentage(target, achieved) {
   if (!target || !achieved || target === 0) return 0;
   return Math.min(100, Math.round((achieved / target) * 100));

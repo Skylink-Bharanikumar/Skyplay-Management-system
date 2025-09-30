@@ -369,9 +369,9 @@ function PartnerManagement({ partners = [], onPartnerUpdate }) {
               variants={textVariants}
               className="bg-green-50 border border-green-200 rounded-lg px-4 py-2"
             >
-              <p className="text-green-700 text-sm font-medium">
+              {/* <p className="text-green-700 text-sm font-medium">
                 📡 Connected to ASM Partners API
-              </p>
+              </p> */}
             </motion.div>
           </motion.div>
         </div>

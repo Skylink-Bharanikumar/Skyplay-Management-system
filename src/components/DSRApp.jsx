@@ -18,11 +18,13 @@ import TMDashboard from "../pages/technicalmanager/tmdashboard";
 import CSEDashboard from "../pages/cse/csedashboard";
 import ProtectedRoute from "../Routes/ProtectedRoute";
 import Unauthorized from "./Unauthorized";
+import ZMDSRFormContent from "../pages/zonalmanager/zmdsr";
 
 export default function DSRApp() {
   const location = useLocation();
   const hideForDashboards = [
     "/zmdashboard",
+    // "/zmdsr",
     "/tmdashboard",
     "/csedashboard",
     "/unauthorized",
@@ -79,6 +81,15 @@ export default function DSRApp() {
               element={
                 <ProtectedRoute allowedRoles={["Zonal Manager"]}>
                   <ZMDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+             <Route
+              path="/zmdsr"
+              element={
+                <ProtectedRoute allowedRoles={["Zonal Manager"]}>
+                  <ZMDSRFormContent />
                 </ProtectedRoute>
               }
             />

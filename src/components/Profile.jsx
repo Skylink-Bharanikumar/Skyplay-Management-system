@@ -163,7 +163,7 @@ export default function Profile() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-10xl mx-auto">
         {/* Enhanced Header */}
         <motion.div
           className="mb-8 text-center md:text-left"
