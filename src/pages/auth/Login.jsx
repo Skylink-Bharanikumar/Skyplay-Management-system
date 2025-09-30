@@ -10,13 +10,22 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
   const axiosapi = api;
   const navigate = useNavigate();
   const { setAccessToken } = useAuth();
 
+  // Allowed roles
+  const allowedRoles = [
+    "Zonal Manager",
+    "Area Sales Manager",
+    "Technical Manager",
+    "Customer Service Executives",
+  ];
+
   // Role-based routing function
   const getRouteForRole = (role) => {
-    switch (role.trim()) {
+    switch (role) {
       case "Zonal Manager":
         return "/zmdashboard";
       case "Area Sales Manager":
@@ -26,7 +35,7 @@ export default function Login() {
       case "Customer Service Executives":
         return "/csedashboard";
       default:
-        return "/dashboard";
+        return "/dashboard"; // fallback route
     }
   };
 
@@ -36,7 +45,13 @@ export default function Login() {
     setError("");
     setLoading(true);
 
-    // 1️⃣ Local login demo (users.json)
+    // Clear any existing data
+    localStorage.removeItem("email");
+    localStorage.removeItem("name");
+    localStorage.removeItem("role");
+    sessionStorage.removeItem("token");
+
+    // 1️⃣ Local login demo
     const localUser = users.find(
       (u) => u.email === email && u.password === password
     );
@@ -47,8 +62,7 @@ export default function Login() {
       sessionStorage.setItem("token", "local-test-token");
       setAccessToken("local-test-token");
 
-      const route = getRouteForRole(localUser.role);
-      navigate(route, {
+      navigate(getRouteForRole(localUser.role), {
         state: {
           email: localUser.email,
           name: localUser.name,
@@ -60,7 +74,7 @@ export default function Login() {
       return;
     }
 
-    // 2️⃣ Backend login (API)
+    // 2️⃣ Backend login
     try {
       const response = await axiosapi.post("/login", {
         username: email,
@@ -70,23 +84,32 @@ export default function Login() {
       const res = response.data;
       console.log("API Response:", res);
 
-      // Check success and existence of token
       if (res.message === "Login successful" && res.token) {
-        const token = res.token;
-        const userRole = res.user?.role || "Area Sales Manager";
+        let userRole = res.user?.role?.trim() || "";
         const userName = res.user?.name || "";
+        const userEmail = res.user?.email || email;
 
-        // Save token
-        setAccessToken(token);
-        sessionStorage.setItem("token", token);
+        // Handle invalid or missing role
+        if (!allowedRoles.includes(userRole)) {
+          // fallback to ASM
+          userRole = "Area Sales Manager";
+        }
 
-        // Save user info
+        // Save token and user info
+        setAccessToken(res.token);
+        sessionStorage.setItem("token", res.token);
+        localStorage.setItem("email", userEmail);
         localStorage.setItem("name", userName);
         localStorage.setItem("role", userRole);
 
+        console.log("Stored user data:", {
+          email: userEmail,
+          name: userName,
+          role: userRole,
+        });
+
         // Navigate based on role
-        const route = getRouteForRole(userRole);
-        navigate(route, {
+        navigate(getRouteForRole(userRole), {
           state: {
             name: userName,
             role: userRole,
@@ -95,8 +118,8 @@ export default function Login() {
       } else {
         setError("Unexpected response, please try again.");
       }
-    } catch (error) {
-      console.error("Login error:", error);
+    } catch (err) {
+      console.error("Login error:", err);
       setError("Invalid credentials");
     } finally {
       setLoading(false);
@@ -215,9 +238,7 @@ export default function Login() {
             from { opacity: 0; }
             to { opacity: 0.7; }
           }
-          .animate-fade-in {
-            animation: fade-in 1s ease-in;
-          }
+          .animate-fade-in { animation: fade-in 1s ease-in; }
           .delay-100 { animation-delay: 0.1s; }
           .delay-200 { animation-delay: 0.2s; }
 
@@ -225,9 +246,7 @@ export default function Login() {
             from { transform: translateY(40px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
           }
-          .animate-slide-up {
-            animation: slide-up 0.7s cubic-bezier(0.4,0,0.2,1);
-          }
+          .animate-slide-up { animation: slide-up 0.7s cubic-bezier(0.4,0,0.2,1); }
 
           @keyframes shake {
             10%, 90% { transform: translateX(-1px); }
@@ -235,9 +254,7 @@ export default function Login() {
             30%, 50%, 70% { transform: translateX(-4px); }
             40%, 60% { transform: translateX(4px); }
           }
-          .animate-shake {
-            animation: shake 0.4s;
-          }
+          .animate-shake { animation: shake 0.4s; }
         `}
       </style>
     </div>

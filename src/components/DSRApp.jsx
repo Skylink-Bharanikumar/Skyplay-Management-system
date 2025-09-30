@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Routes,
   Route,
@@ -19,12 +19,12 @@ import CSEDashboard from "../pages/cse/csedashboard";
 import ProtectedRoute from "../Routes/ProtectedRoute";
 import Unauthorized from "./Unauthorized";
 import ZMDSRFormContent from "../pages/zonalmanager/zmdsr";
+import DebugComponent from "./DebugComponent"; // Temporary
 
 export default function DSRApp() {
   const location = useLocation();
   const hideForDashboards = [
     "/zmdashboard",
-    // "/zmdsr",
     "/tmdashboard",
     "/csedashboard",
     "/unauthorized",
@@ -51,6 +51,16 @@ export default function DSRApp() {
   const isAuthenticated =
     !!localStorage.getItem("email") || !!sessionStorage.getItem("token");
 
+  // Debug: Check what's stored
+  useEffect(() => {
+    console.log("=== DEBUG INFO ===");
+    console.log("Role in localStorage:", localStorage.getItem("role"));
+    console.log("Email in localStorage:", localStorage.getItem("email"));
+    console.log("Token in sessionStorage:", sessionStorage.getItem("token"));
+    console.log("Current path:", location.pathname);
+    console.log("===================");
+  }, [location]);
+
   const handlePartnerUpdate = (partner, action) => {
     if (action === "add") setPartners([...partners, partner]);
     else if (action === "update")
@@ -63,6 +73,9 @@ export default function DSRApp() {
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
+      {/* Temporary debug */}
+      <DebugComponent />
+      
       {showSidebar && (
         <Sidebar
           sidebarOpen={sidebarOpen}
@@ -76,112 +89,149 @@ export default function DSRApp() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <main className="flex-1 overflow-y-auto pt-2">
           <Routes>
+            {/* Zonal Manager Routes */}
             <Route
               path="/zmdashboard"
               element={
-                <ProtectedRoute allowedRoles={["Zonal Manager"]}>
+                <ProtectedRoute allowedRoles={["Zonal Manager", "zonal manager", "ZM"]}>
                   <ZMDashboard />
                 </ProtectedRoute>
               }
             />
 
-             <Route
+            <Route
               path="/zmdsr"
               element={
-                <ProtectedRoute allowedRoles={["Zonal Manager"]}>
+                <ProtectedRoute allowedRoles={["Zonal Manager", "zonal manager", "ZM"]}>
                   <ZMDSRFormContent />
                 </ProtectedRoute>
               }
             />
 
+            {/* Technical Manager Routes */}
             <Route
               path="/tmdashboard"
               element={
-                <ProtectedRoute allowedRoles={["Technical Manager"]}>
+                <ProtectedRoute allowedRoles={["Technical Manager", "technical manager", "TM"]}>
                   <TMDashboard />
                 </ProtectedRoute>
               }
             />
 
+            {/* CSE Routes */}
             <Route
               path="/csedashboard"
               element={
-                <ProtectedRoute allowedRoles={["Customer Service Executives"]}>
+                <ProtectedRoute allowedRoles={["Customer Service Executives", "customer service executives", "CSE"]}>
                   <CSEDashboard />
                 </ProtectedRoute>
               }
             />
 
-            <Route path="/unauthorized" element={<Unauthorized />} />
+            {/* ASM Routes - FIXED: Using consistent role names */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={[
+                  "Area Sales Manager", 
+                  "area sales manager", 
+                  "ASM",
+                  "Area Sales Executive",
+                  "area sales executive"
+                ]}>
+                  <Reports
+                    dsrData={dsrData}
+                    activities={activities}
+                    partners={partners}
+                    teamPerformance={teamPerformance}
+                  />
+                </ProtectedRoute>
+              }
+            />
+
             <Route
               path="/reports"
               element={
-                <Dashboard
-                  dsrData={dsrData}
-                  activities={activities}
-                  setActivities={setActivities}
-                  teamPerformance={teamPerformance}
-                  partners={partners}
-                />
+                <ProtectedRoute allowedRoles={[
+                  "Area Sales Manager", 
+                  "area sales manager", 
+                  "ASM",
+                  "Area Sales Executive",
+                  "area sales executive"
+                ]}>
+                  <Dashboard
+                    dsrData={dsrData}
+                    activities={activities}
+                    setActivities={setActivities}
+                    teamPerformance={teamPerformance}
+                    partners={partners}
+                  />
+                </ProtectedRoute>
               }
             />
+
             <Route
               path="/dsr"
               element={
-                isAuthenticated ? (
+                <ProtectedRoute allowedRoles={[
+                  "Area Sales Manager", 
+                  "area sales manager", 
+                  "ASM",
+                  "Area Sales Executive",
+                  "area sales executive"
+                ]}>
                   <DSRFormContent
                     dsrData={dsrData}
                     setDsrData={setDsrData}
                     setTeamPerformance={setTeamPerformance}
                   />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-            <Route
-              path="/activities"
-              element={
-                <Activities
-                  activities={activities}
-                  setActivities={setActivities}
-                />
-              }
-            />
-            <Route
-              path="/partners"
-              element={
-                isAuthenticated ? (
-                  <Partners />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
+                </ProtectedRoute>
               }
             />
 
             <Route
-              path="/Dashboard"
+              path="/activities"
               element={
-                isAuthenticated ? (
-                  <ProtectedRoute allowedRoles={["Area Sales Manager"]}>
-                    <Reports
-                      dsrData={dsrData}
-                      activities={activities}
-                      partners={partners}
-                      teamPerformance={teamPerformance}
-                    />
-                  </ProtectedRoute>
-                ) : (
-                  <Navigate to="/login" replace />
-                )
+                <ProtectedRoute allowedRoles={[
+                  "Area Sales Manager", 
+                  "area sales manager", 
+                  "ASM",
+                  "Area Sales Executive",
+                  "area sales executive"
+                ]}>
+                  <Activities
+                    activities={activities}
+                    setActivities={setActivities}
+                  />
+                </ProtectedRoute>
               }
             />
+
+            <Route
+              path="/partners"
+              element={
+                <ProtectedRoute allowedRoles={[
+                  "Area Sales Manager", 
+                  "area sales manager", 
+                  "ASM",
+                  "Area Sales Executive",
+                  "area sales executive"
+                ]}>
+                  <Partners />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Common Routes */}
             <Route
               path="/profile"
               element={
                 isAuthenticated ? <Profile /> : <Navigate to="/login" replace />
               }
             />
+            <Route path="/unauthorized" element={<Unauthorized />} />
+            
+            {/* Default Routes */}
             <Route
               path="/"
               element={
@@ -208,5 +258,3 @@ export default function DSRApp() {
     </div>
   );
 }
-
-
