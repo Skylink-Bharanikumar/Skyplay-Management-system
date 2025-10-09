@@ -24,6 +24,7 @@ import ZMDSRFormContent from "../components/ZM/ZMDSRFormContent";
 import ZonalActivity from "../components/ZM/components/Pages/ZMActivity/Zonalactivity";
 import ZmProfile from "../components/ZM/components/Pages/ZMProfile/ZmProfile";
 import DSRFormContent from "../components/ASM/Pages/DSR/DSRFormContent";
+import api from "../api/axios";
 
 // Helper function to get route based on role
 const getRouteForRole = (role) => {
@@ -112,28 +113,27 @@ export default function DSRApp() {
   const isAuthenticated = !!(token && email && isLoggedIn);
 
   // Only redirect from "/" if authenticated
-  useEffect(async () => {
+  useEffect(() => {
     if (location.pathname === "/") {
       if (!isAuthenticated) {
-        localStorage.removeItem("name");
-        localStorage.removeItem("role");
-        localStorage.removeItem("token");
-        localStorage.removeItem("isLoggedIn");
-        sessionStorage.removeItem("token");
-        await api
-          .post("/auth/logout")
-          .then(() => {
-            navigate("/login", { replace: true });
-          })
-          .catch((err) => {
-            console.error("Logout error:", err);
-          });
+        logout();
       } else {
         const targetRoute = getRouteForRole(role);
         navigate(targetRoute, { replace: true });
       }
     }
   }, [isAuthenticated, role, navigate, location.pathname]);
+
+  const logout = async () => {
+    await api
+      .post("/logout")
+      .then(() => {
+        navigate("/login", { replace: true });
+      })
+      .catch((err) => {
+        console.error("Logout error:", err);
+      });
+  };
 
   // Redirect component for unknown routes
   const RoleBasedRedirect = () => {

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import SkyplayLogo from "../../../assets/Skyplay logo Landscape.png";
 import users from "../../../mock/users.json";
 import Skyplaylogo from "../../../assets/skyplay logo.jpg";
+import api from "../../../api/axios";
 
 export default function Navbar({ children, activeTab }) {
   const navigate = useNavigate();
@@ -61,14 +62,14 @@ export default function Navbar({ children, activeTab }) {
   ]);
 
   const handleLogout = async () => {
-    localStorage.removeItem("name");
-    localStorage.removeItem("role");
-    localStorage.removeItem("token");
-    localStorage.removeItem("isLoggedIn");
-    sessionStorage.removeItem("token");
     await api
-      .post("/auth/logout")
+      .post("/logout")
       .then(() => {
+        localStorage.removeItem("name");
+        localStorage.removeItem("role");
+        localStorage.removeItem("token");
+        localStorage.removeItem("isLoggedIn");
+        sessionStorage.removeItem("token");
         navigate("/login", { replace: true });
       })
       .catch((err) => {
