@@ -10,6 +10,7 @@ import {
   transformAsmData,
   apiMetricsMap,
   getDefaultAsmData,
+  checkExistingTargets,
 } from "./apiServices";
 import SummaryCard from "./SummaryCard";
 import DateRangePicker from "./DateRangePicker";
@@ -46,6 +47,7 @@ export default function DSRFormContent({
   const [showDistrictsModal, setShowDistrictsModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [zmTargetsAvailable, setZmTargetsAvailable] = useState(false);
+  const [existingEntry, setExistingEntry] = useState(null);
 
   // Load ASM data on component mount
   useEffect(() => {
@@ -122,7 +124,6 @@ export default function DSRFormContent({
   }, [currentFormData]);
 
   // Filter historical data by date range
-  // Filter historical data by date range
   const filteredHistoricalData = useMemo(() => {
     if (!historicalData.length) return [];
 
@@ -140,7 +141,6 @@ export default function DSRFormContent({
       filtered = filtered.filter((entry) => {
         const entryDate = new Date(entry.date);
         entryDate.setHours(0, 0, 0, 0);
-
         return entryDate >= start && entryDate <= end;
       });
     } else if (startDate && !endDate) {
@@ -174,11 +174,8 @@ export default function DSRFormContent({
     if (!filteredHistoricalData.length) return null;
 
     const totalRecords = filteredHistoricalData.length;
-    const uniqueZones = new Set(
-      filteredHistoricalData.map((entry) => entry.zoneId)
-    ).size;
-
-    // Calculate total targets across all metrics for all entries
+    
+    // Calculate total targets and achievements
     const totalTargets = metrics.reduce((sum, metric) => {
       return (
         sum +
@@ -190,7 +187,6 @@ export default function DSRFormContent({
       );
     }, 0);
 
-    // Calculate total achieved across all metrics for all entries
     const totalAchieved = metrics.reduce((sum, metric) => {
       return (
         sum +
@@ -208,47 +204,101 @@ export default function DSRFormContent({
 
     return {
       totalRecords,
-      uniqueZones,
       totalTargets,
       totalAchieved,
       overallPercentage: Math.round(overallPercentage * 100) / 100,
     };
   }, [filteredHistoricalData]);
 
-  // Handle date change in form - fetch ZM targets for that date
+  // Handle date change in form - check for existing data
   const handleDateChange = useCallback(async (e) => {
     const { name, value } = e.target;
     setCurrentFormData((prev) => ({ ...prev, [name]: value }));
 
-    // Fetch ZM targets for the selected date
     if (name === "date" && value) {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await fetchAsmTargets(value);
+        // Check for ZM targets first
+        const zmData = await fetchAsmTargets(value);
+        setZmTargetsAvailable(zmData?.hasTargets || false);
 
-        if (data && data.hasTargets) {
-          const transformedData = transformAsmData(data);
-          // Update ASM data with targets for the selected date
-          setAsmData((prev) => ({
-            ...prev,
-            metrics: transformedData.metrics,
-          }));
-          setZmTargetsAvailable(true);
-          setError("");
+        // Check for existing ASM entry (targets or achievements)
+        const existingCheck = await checkExistingTargets(value);
+        setExistingEntry(existingCheck);
+
+        if (existingCheck.exists) {
+          console.log("Existing entry found:", existingCheck);
+          
+          // If targets exist, lock them and pre-fill the form
+          if (existingCheck.data) {
+            const transformedData = transformAsmData(existingCheck.data);
+            
+            // Update form data with existing values
+            const updatedFormData = { ...currentFormData, date: value };
+            
+            metrics.forEach((metric) => {
+              const apiKey = apiMetricsMap[metric.key];
+              if (apiKey) {
+                // Fill targets
+                updatedFormData[`${metric.key}_target`] = 
+                  transformedData.metrics[`${apiKey}_target`]?.toString() || "";
+                
+                // Fill achievements if they exist
+                updatedFormData[`${metric.key}_achieved`] = 
+                  transformedData.achievements[`${apiKey}_achieve`]?.toString() || "";
+              }
+            });
+
+            updatedFormData.remarks = existingCheck.data.remarks || "";
+            
+            setCurrentFormData(updatedFormData);
+            
+            // Lock targets if they exist and achievements aren't completed
+            if (existingCheck.data.target_flag === 1) {
+              setLockedTargets(true);
+              if (existingCheck.isCompleted) {
+                setError("Achievements already submitted for this date");
+              } else {
+                setError("Targets already set. Please fill achievements.");
+              }
+            } else {
+              setLockedTargets(false);
+            }
+          }
         } else {
-          setZmTargetsAvailable(false);
-          setError("No targets found from zonal manager for this date");
+          // No existing entry, reset form for this date
+          setLockedTargets(false);
+          setExistingEntry(null);
+          
+          // Reset form but keep the date
+          setCurrentFormData({
+            date: value,
+            remarks: "",
+            ...Object.fromEntries(
+              metrics.flatMap((m) => [
+                [`${m.key}_target`, ""],
+                [`${m.key}_achieved`, ""],
+              ])
+            ),
+          });
+          
+          if (!zmData?.hasTargets) {
+            setError("No targets found from zonal manager for this date");
+          } else {
+            setError("");
+          }
         }
       } catch (err) {
-        console.error("Error loading ZM targets for date:", err);
-        setZmTargetsAvailable(false);
-        setError("Failed to load targets for this date");
+        console.error("Error loading data for date:", err);
+        setError("Failed to load data for this date");
+        setLockedTargets(false);
+        setExistingEntry(null);
       } finally {
         setIsLoading(false);
       }
     }
-  }, []);
+  }, [currentFormData]);
 
   const handleChange = useCallback(
     (e) => {
@@ -274,24 +324,18 @@ export default function DSRFormContent({
 
       try {
         if (!lockedTargets) {
-          // First step: Lock targets
+          // First step: Set targets
           const targetData = {
             date: currentFormData.date,
-            application_target:
-              parseFloat(currentFormData.applications_target) || 0,
+            application_target: parseFloat(currentFormData.applications_target) || 0,
             pop_target: parseFloat(currentFormData.pop_target) || 0,
             esign_target: parseFloat(currentFormData.esign_target) || 0,
             new_taluk_target: parseFloat(currentFormData.new_taluk_target) || 0,
-            new_live_partners_target:
-              parseFloat(currentFormData.new_live_partners_target) || 0,
-            activations_target:
-              parseFloat(currentFormData.activations_target) || 0,
+            new_live_partners_target: parseFloat(currentFormData.new_live_partners_target) || 0,
+            activations_target: parseFloat(currentFormData.activations_target) || 0,
             calls_target: parseFloat(currentFormData.calls_target) || 0,
-            sd_collection_target:
-              parseFloat(currentFormData.sd_collection_target) || 0,
+            sd_collection_target: parseFloat(currentFormData.sd_collection_target) || 0,
             remarks: currentFormData.remarks || "",
-            target_flag: 1,
-            achieve_flag: 0,
           };
 
           console.log("Submitting target data:", targetData);
@@ -299,44 +343,35 @@ export default function DSRFormContent({
           console.log("Target setting result:", result);
 
           setLockedTargets(true);
-          setSuccessMessage(
-            "✅ Target set successfully! Form will close in 2 seconds..."
-          );
+          setSuccessMessage("✅ Target set successfully! Form will close in 2 seconds...");
 
-          // Create immediate entry for UI with proper status
+          // Create immediate entry for UI
           const newEntry = {
             id: `temp-${Date.now()}`,
             date: currentFormData.date,
-            displayDate: new Date(currentFormData.date).toLocaleDateString(
-              "en-US",
-              {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              }
-            ),
+            displayDate: new Date(currentFormData.date).toLocaleDateString("en-US", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            }),
             day: new Date(currentFormData.date).getDate(),
             month: new Date(currentFormData.date).toLocaleString("default", {
               month: "short",
             }),
             year: new Date(currentFormData.date).getFullYear(),
-            remarks:
-              currentFormData.remarks ||
-              `Targets set for ${currentFormData.date}`,
+            remarks: currentFormData.remarks || `Targets set for ${currentFormData.date}`,
             status: "targets_set",
-            // Target fields from form
-            applications_target:
-              parseFloat(currentFormData.applications_target) || 0,
+            target_flag: 1,
+            achieve_flag: 0,
+            // Target fields
+            applications_target: parseFloat(currentFormData.applications_target) || 0,
             pop_target: parseFloat(currentFormData.pop_target) || 0,
             esign_target: parseFloat(currentFormData.esign_target) || 0,
             new_taluk_target: parseFloat(currentFormData.new_taluk_target) || 0,
-            new_live_partners_target:
-              parseFloat(currentFormData.new_live_partners_target) || 0,
-            activations_target:
-              parseFloat(currentFormData.activations_target) || 0,
+            new_live_partners_target: parseFloat(currentFormData.new_live_partners_target) || 0,
+            activations_target: parseFloat(currentFormData.activations_target) || 0,
             calls_target: parseFloat(currentFormData.calls_target) || 0,
-            sd_collection_target:
-              parseFloat(currentFormData.sd_collection_target) || 0,
+            sd_collection_target: parseFloat(currentFormData.sd_collection_target) || 0,
             // Achievement fields (empty for target submission)
             applications_achieved: 0,
             pop_achieved: 0,
@@ -348,88 +383,28 @@ export default function DSRFormContent({
             sd_collection_achieved: 0,
           };
 
-          console.log("Adding immediate target entry:", newEntry);
-
-          // Add to historical data immediately - replace if exists or add new
+          // Update historical data
           setHistoricalData((prev) => {
             const existingIndex = prev.findIndex(
               (entry) => entry.date === currentFormData.date
             );
             if (existingIndex >= 0) {
-              // Replace existing entry
               const updated = [...prev];
-              updated[existingIndex] = {
-                ...updated[existingIndex],
-                ...newEntry,
-                status: "targets_set",
-              };
-              console.log("Replaced existing entry with targets:", updated);
+              updated[existingIndex] = { ...updated[existingIndex], ...newEntry };
               return updated;
             } else {
-              // Add new entry at the beginning
-              const newData = [newEntry, ...prev];
-              console.log("Added new target entry:", newData);
-              return newData;
+              return [newEntry, ...prev];
             }
           });
-
-          // Enhanced refresh logic - force refresh from API after delay
-          setTimeout(async () => {
-            try {
-              const start = startDate ? new Date(startDate) : new Date();
-              const end = endDate ? new Date(endDate) : new Date();
-              if (!startDate && !endDate) {
-                start.setDate(end.getDate() - 30);
-              }
-
-              console.log(
-                "Force refreshing history from API after target lock..."
-              );
-              const historyData = await fetchAsmHistory(
-                start.toISOString().split("T")[0],
-                end.toISOString().split("T")[0]
-              );
-              console.log(
-                "Refreshed API history after target lock:",
-                historyData
-              );
-
-              if (historyData && historyData.data) {
-                const generatedData = generateHistoricalData(historyData);
-                console.log(
-                  "Generated historical data after refresh:",
-                  generatedData
-                );
-                setHistoricalData(generatedData);
-
-                // Verify the target entry is in the refreshed data
-                const targetEntryExists = generatedData.some(
-                  (entry) =>
-                    entry.date === currentFormData.date &&
-                    entry.applications_target > 0
-                );
-                console.log(
-                  "Target entry exists in refreshed data:",
-                  targetEntryExists
-                );
-              }
-            } catch (refreshError) {
-              console.error(
-                "Error refreshing history after target lock:",
-                refreshError
-              );
-              // Even if refresh fails, keep the optimistic update
-            }
-          }, 1500); // Slightly longer delay to ensure backend processes the request
 
           // Close modal after success
           setTimeout(() => {
             setShowDSRModal(false);
             setSuccessMessage("");
             setLockedTargets(false);
-            // Reset form data but keep the date
-            setCurrentFormData((prev) => ({
-              date: new Date().toISOString().split("T")[0], // Reset to today
+            // Reset form data
+            setCurrentFormData({
+              date: new Date().toISOString().split("T")[0],
               remarks: "",
               ...Object.fromEntries(
                 metrics.flatMap((m) => [
@@ -437,27 +412,22 @@ export default function DSRFormContent({
                   [`${m.key}_achieved`, ""],
                 ])
               ),
-            }));
+            });
           }, 2000);
+
         } else {
           // Second step: Submit achievements
           const achievementData = {
             date: currentFormData.date,
-            application_achieve:
-              parseFloat(currentFormData.applications_achieved) || 0,
+            application_achieve: parseFloat(currentFormData.applications_achieved) || 0,
             pop_achieve: parseFloat(currentFormData.pop_achieved) || 0,
             esign_achieve: parseFloat(currentFormData.esign_achieved) || 0,
-            new_taluk_achieve:
-              parseFloat(currentFormData.new_taluk_achieved) || 0,
-            new_live_partners_achieve:
-              parseFloat(currentFormData.new_live_partners_achieved) || 0,
-            activations_achieve:
-              parseFloat(currentFormData.activations_achieved) || 0,
+            new_taluk_achieve: parseFloat(currentFormData.new_taluk_achieved) || 0,
+            new_live_partners_achieve: parseFloat(currentFormData.new_live_partners_achieved) || 0,
+            activations_achieve: parseFloat(currentFormData.activations_achieved) || 0,
             calls_achieve: parseFloat(currentFormData.calls_achieved) || 0,
-            sd_collection_achieve:
-              parseFloat(currentFormData.sd_collection_achieved) || 0,
-            target_flag: 1,
-            achieve_flag: 1,
+            sd_collection_achieve: parseFloat(currentFormData.sd_collection_achieved) || 0,
+            remarks: currentFormData.remarks || "",
           };
 
           console.log("Submitting achievement data:", achievementData);
@@ -466,71 +436,29 @@ export default function DSRFormContent({
 
           setSuccessMessage("✅ DSR submitted successfully!");
 
-          // Update historical data immediately with achievements
+          // Update historical data with achievements
           setHistoricalData((prev) => {
             const updated = prev.map((entry) => {
               if (entry.date === currentFormData.date) {
-                const updatedEntry = {
+                return {
                   ...entry,
                   status: "completed",
-                  applications_achieved:
-                    parseFloat(currentFormData.applications_achieved) || 0,
+                  achieve_flag: 1,
+                  applications_achieved: parseFloat(currentFormData.applications_achieved) || 0,
                   pop_achieved: parseFloat(currentFormData.pop_achieved) || 0,
-                  esign_achieved:
-                    parseFloat(currentFormData.esign_achieved) || 0,
-                  new_taluk_achieved:
-                    parseFloat(currentFormData.new_taluk_achieved) || 0,
-                  new_live_partners_achieved:
-                    parseFloat(currentFormData.new_live_partners_achieved) || 0,
-                  activations_achieved:
-                    parseFloat(currentFormData.activations_achieved) || 0,
-                  calls_achieved:
-                    parseFloat(currentFormData.calls_achieved) || 0,
-                  sd_collection_achieved:
-                    parseFloat(currentFormData.sd_collection_achieved) || 0,
+                  esign_achieved: parseFloat(currentFormData.esign_achieved) || 0,
+                  new_taluk_achieved: parseFloat(currentFormData.new_taluk_achieved) || 0,
+                  new_live_partners_achieved: parseFloat(currentFormData.new_live_partners_achieved) || 0,
+                  activations_achieved: parseFloat(currentFormData.activations_achieved) || 0,
+                  calls_achieved: parseFloat(currentFormData.calls_achieved) || 0,
+                  sd_collection_achieved: parseFloat(currentFormData.sd_collection_achieved) || 0,
+                  remarks: currentFormData.remarks || entry.remarks,
                 };
-                console.log("Updated entry with achievements:", updatedEntry);
-                return updatedEntry;
               }
               return entry;
             });
-            console.log("Updated historical data with achievements:", updated);
             return updated;
           });
-
-          // Also reload from API after a delay to ensure consistency
-          setTimeout(async () => {
-            try {
-              const start = startDate ? new Date(startDate) : new Date();
-              const end = endDate ? new Date(endDate) : new Date();
-              if (!startDate && !endDate) {
-                start.setDate(end.getDate() - 30);
-              }
-
-              console.log(
-                "Refreshing history from API after achievement submission..."
-              );
-              const historyData = await fetchAsmHistory(
-                start.toISOString().split("T")[0],
-                end.toISOString().split("T")[0]
-              );
-              console.log(
-                "Refreshed API history after achievement submission:",
-                historyData
-              );
-
-              if (historyData && historyData.data) {
-                const generatedData = generateHistoricalData(historyData);
-                setHistoricalData(generatedData);
-              }
-            } catch (refreshError) {
-              console.error(
-                "Error refreshing history after achievement submission:",
-                refreshError
-              );
-              // Keep the optimistic update even if refresh fails
-            }
-          }, 1500);
 
           // Close modal and reset
           setTimeout(() => {
@@ -547,6 +475,7 @@ export default function DSRFormContent({
               ),
             });
             setLockedTargets(false);
+            setExistingEntry(null);
           }, 2000);
         }
       } catch (err) {
@@ -555,34 +484,11 @@ export default function DSRFormContent({
           : "Failed to set targets. Please try again.";
         setError(errorMessage);
         console.error("Submission error:", err);
-
-        // On error, force a refresh to get the actual state from server
-        setTimeout(async () => {
-          try {
-            const start = startDate ? new Date(startDate) : new Date();
-            const end = endDate ? new Date(endDate) : new Date();
-            if (!startDate && !endDate) {
-              start.setDate(end.getDate() - 30);
-            }
-
-            const historyData = await fetchAsmHistory(
-              start.toISOString().split("T")[0],
-              end.toISOString().split("T")[0]
-            );
-            const generatedData = generateHistoricalData(historyData);
-            setHistoricalData(generatedData);
-          } catch (refreshError) {
-            console.error(
-              "Error refreshing history after submission error:",
-              refreshError
-            );
-          }
-        }, 1000);
       } finally {
         setIsLoading(false);
       }
     },
-    [lockedTargets, currentFormData, startDate, endDate, historicalData]
+    [lockedTargets, currentFormData]
   );
 
   const handleApplyTargets = useCallback(async () => {
@@ -619,12 +525,8 @@ export default function DSRFormContent({
   const handleOpenDSRForm = useCallback(async () => {
     const today = new Date().toISOString().split("T")[0];
 
-    // If we don't have ASM data yet, load it
-    if (
-      !asmData ||
-      !asmData.zonalManager ||
-      asmData.zonalManager.name === "Not Assigned"
-    ) {
+    // Load ASM data if not already loaded
+    if (!asmData || !asmData.zonalManager || asmData.zonalManager.name === "Not Assigned") {
       setIsLoading(true);
       try {
         const data = await fetchAsmTargets();
@@ -639,38 +541,67 @@ export default function DSRFormContent({
       }
     }
 
-    // Check if ZM targets exist for today
+    // Check for existing data for today
     setIsLoading(true);
     try {
-      const data = await fetchAsmTargets(today);
+      const zmData = await fetchAsmTargets(today);
+      setZmTargetsAvailable(zmData?.hasTargets || false);
 
-      if (data) {
-        if (data.hasTargets) {
-          setZmTargetsAvailable(true);
-          setError("");
+      const existingCheck = await checkExistingTargets(today);
+      setExistingEntry(existingCheck);
+
+      let initialFormData = {
+        date: today,
+        remarks: "",
+        ...Object.fromEntries(
+          metrics.flatMap((m) => [
+            [`${m.key}_target`, ""],
+            [`${m.key}_achieved`, ""],
+          ])
+        ),
+      };
+
+      // If existing entry found, pre-fill the form
+      if (existingCheck.exists && existingCheck.data) {
+        const transformedData = transformAsmData(existingCheck.data);
+        
+        metrics.forEach((metric) => {
+          const apiKey = apiMetricsMap[metric.key];
+          if (apiKey) {
+            initialFormData[`${metric.key}_target`] = 
+              transformedData.metrics[`${apiKey}_target`]?.toString() || "";
+            initialFormData[`${metric.key}_achieved`] = 
+              transformedData.achievements[`${apiKey}_achieve`]?.toString() || "";
+          }
+        });
+
+        initialFormData.remarks = existingCheck.data.remarks || "";
+
+        // Set locked targets if targets already exist
+        if (existingCheck.data.target_flag === 1) {
+          setLockedTargets(true);
+          if (existingCheck.isCompleted) {
+            setError("Achievements already submitted for today");
+          } else {
+            setError("Targets already set. Please fill achievements.");
+          }
         } else {
-          setZmTargetsAvailable(false);
-          setError("No targets found from zonal manager for today");
+          setLockedTargets(false);
         }
+      } else {
+        setLockedTargets(false);
+        setError(zmData?.hasTargets ? "" : "No targets found from zonal manager for today");
       }
+
+      setCurrentFormData(initialFormData);
     } catch (err) {
-      console.error("Error checking ZM targets:", err);
-      setError("Failed to check zonal manager targets");
+      console.error("Error checking existing data:", err);
+      setError("Failed to load data for today");
+      setLockedTargets(false);
     } finally {
       setIsLoading(false);
     }
 
-    setCurrentFormData({
-      date: today,
-      remarks: "",
-      ...Object.fromEntries(
-        metrics.flatMap((m) => [
-          [`${m.key}_target`, ""],
-          [`${m.key}_achieved`, ""],
-        ])
-      ),
-    });
-    setLockedTargets(false);
     setShowDSRModal(true);
   }, [asmData]);
 
@@ -819,7 +750,6 @@ export default function DSRFormContent({
         </motion.div>
       </motion.div>
 
-      {/* Active Filters Display */}
       {/* Filters Section */}
       <motion.div
         variants={itemVariants}
@@ -958,7 +888,12 @@ export default function DSRFormContent({
         {showDSRModal && (
           <DSRFormModal
             isOpen={showDSRModal}
-            onClose={() => setShowDSRModal(false)}
+            onClose={() => {
+              setShowDSRModal(false);
+              setLockedTargets(false);
+              setExistingEntry(null);
+              setError(null);
+            }}
             currentFormData={currentFormData}
             lockedTargets={lockedTargets}
             achievedMetricsCount={achievedMetricsCount}
@@ -967,6 +902,7 @@ export default function DSRFormContent({
             successMessage={successMessage}
             asmData={asmData}
             zmTargetsAvailable={zmTargetsAvailable}
+            existingEntry={existingEntry}
             handleChange={handleChange}
             handleSubmit={handleSubmit}
             handleApplyTargets={handleApplyTargets}
@@ -989,7 +925,6 @@ export default function DSRFormContent({
   );
 }
 
-// Helper function for quick date selection
 // Helper function for quick date selection
 function getQuickSelectDates(option) {
   const today = new Date();

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { api, privateApi } from "../api/axios";
+import { api } from "../api/axios";
 
 const AuthContext = createContext();
 
@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
           originalRequest._retry = true;
           try {
             // try refres
-            await api.post("/auth/refresh").then((res) => {
+            await api.post("/refresh").then((res) => {
               var bearerToken = res.headers["Authorization"];
               if (bearerToken) {
                 var token = bearerToken.split(" ")[1];
@@ -49,8 +49,8 @@ export const AuthProvider = ({ children }) => {
     );
 
     return () => {
-      privateApi.interceptors.request.eject(reqInterceptor);
-      privateApi.interceptors.response.eject(resInterceptor);
+      api.interceptors.request.eject(reqInterceptor);
+      api.interceptors.response.eject(resInterceptor);
     };
   }, [accessToken]);
 

@@ -13,7 +13,7 @@ export const apiMetricsMap = {
 };
 
 /**
- * Fetch ASM targets for a specific date (or general profile if no date provided)
+ * Fetch ASM targets for a specific date
  */
 export const fetchAsmTargets = async (date = null) => {
   try {
@@ -27,7 +27,6 @@ export const fetchAsmTargets = async (date = null) => {
     }
 
     const response = await api.get(url);
-
     console.log("ASM targets API response:", response.data);
 
     if (response.data && response.data.status === "success") {
@@ -35,11 +34,9 @@ export const fetchAsmTargets = async (date = null) => {
         const targetData = response.data.data[0];
 
         // Check if any target field has a value greater than 0
-        const hasTargets = date
-          ? Object.keys(targetData).some(
-              (key) => key.endsWith("_target") && targetData[key] > 0
-            )
-          : false;
+        const hasTargets = Object.keys(targetData).some(
+          (key) => key.endsWith("_target") && targetData[key] > 0
+        );
 
         console.log("Target data found, hasTargets:", hasTargets, targetData);
 
@@ -49,7 +46,6 @@ export const fetchAsmTargets = async (date = null) => {
         };
       } else {
         console.log("No target data found in response");
-        // Return basic structure for profile even if no target data
         return {
           hasTargets: false,
           asm: {
@@ -76,7 +72,6 @@ export const fetchAsmTargets = async (date = null) => {
     }
   } catch (error) {
     console.error("API Error fetching ASM targets:", error);
-    // Return basic structure even on error
     return {
       hasTargets: false,
       asm: {
@@ -90,19 +85,27 @@ export const fetchAsmTargets = async (date = null) => {
   }
 };
 
-export const fetchAsmDetails = async (date = null) => {
+/**
+ * Check if targets are already set for a date
+ */
+export const checkExistingTargets = async (date) => {
   try {
-    let url = "/asm/details";
-
-    const response = await api.get(url);
-
-    console.log("ASM targets API response:", response.data);
-
-    if (response.data && response.data.status === "success") {
+    console.log("Checking existing targets for date:", date);
+    const data = await fetchAsmTargets(date);
+    
+    if (data && data.hasTargets) {
+      console.log("Existing targets found:", data);
+      return {
+        exists: true,
+        data: data,
+        isCompleted: data.achieve_flag === 1 // Check if achievements already submitted
+      };
     }
+    
+    return { exists: false, data: null, isCompleted: false };
   } catch (error) {
-    console.error("API Error fetching ASM details:", error);
-    return null;
+    console.error("Error checking existing targets:", error);
+    return { exists: false, data: null, isCompleted: false };
   }
 };
 
@@ -111,11 +114,20 @@ export const fetchAsmDetails = async (date = null) => {
  */
 export const setAsmTargets = async (targetData) => {
   try {
-    // Add target_flag = 1 for target setting
+    // Prepare payload for target setting
     const payload = {
-      ...targetData,
+      date: targetData.date,
+      application_target: parseFloat(targetData.application_target) || 0,
+      pop_target: parseFloat(targetData.pop_target) || 0,
+      esign_target: parseFloat(targetData.esign_target) || 0,
+      new_taluk_target: parseFloat(targetData.new_taluk_target) || 0,
+      new_live_partners_target: parseFloat(targetData.new_live_partners_target) || 0,
+      activations_target: parseFloat(targetData.activations_target) || 0,
+      calls_target: parseFloat(targetData.calls_target) || 0,
+      sd_collection_target: parseFloat(targetData.sd_collection_target) || 0,
       target_flag: 1,
       achieve_flag: 0,
+      remarks: targetData.remarks || "",
     };
 
     console.log("Submitting targets with payload:", payload);
@@ -129,10 +141,9 @@ export const setAsmTargets = async (targetData) => {
     console.log("Set targets API response:", response.data);
 
     if (response.data && response.data.status === "success") {
-      // Return the actual created data if available
       return {
         ...response.data,
-        createdData: response.data.data || payload, // Include the created record data
+        createdData: response.data.data || payload,
       };
     } else {
       throw new Error(response.data?.message || "Failed to set targets");
@@ -148,11 +159,20 @@ export const setAsmTargets = async (targetData) => {
  */
 export const submitAsmAchievements = async (achievementData) => {
   try {
-    // Add achieve_flag = 1 for achievement submission
+    // Prepare payload for achievement submission
     const payload = {
-      ...achievementData,
+      date: achievementData.date,
+      application_achieve: parseFloat(achievementData.application_achieve) || 0,
+      pop_achieve: parseFloat(achievementData.pop_achieve) || 0,
+      esign_achieve: parseFloat(achievementData.esign_achieve) || 0,
+      new_taluk_achieve: parseFloat(achievementData.new_taluk_achieve) || 0,
+      new_live_partners_achieve: parseFloat(achievementData.new_live_partners_achieve) || 0,
+      activations_achieve: parseFloat(achievementData.activations_achieve) || 0,
+      calls_achieve: parseFloat(achievementData.calls_achieve) || 0,
+      sd_collection_achieve: parseFloat(achievementData.sd_collection_achieve) || 0,
       target_flag: 1,
       achieve_flag: 1,
+      remarks: achievementData.remarks || "",
     };
 
     console.log("Submitting achievements with payload:", payload);
@@ -225,9 +245,9 @@ export const generateHistoricalData = (apiData) => {
     const year = date.getFullYear();
     const day = date.getDate();
 
-    // Determine if this is a target-only entry or completed entry
-    const isTargetOnly = entry.target_flag === 1 && entry.achieve_flag === 0;
+    // Determine status based on target_flag and achieve_flag
     const isCompleted = entry.target_flag === 1 && entry.achieve_flag === 1;
+    const isTargetOnly = entry.target_flag === 1 && entry.achieve_flag === 0;
 
     const historicalEntry = {
       id: entry.id || index,
@@ -236,22 +256,14 @@ export const generateHistoricalData = (apiData) => {
       day: day,
       month: monthStr,
       year: year,
-      remarks:
-        entry.remarks ||
-        (isTargetOnly
-          ? `Targets set for ${dayStr}`
-          : `Daily report for ${dayStr}`),
-      status: isCompleted
-        ? "completed"
-        : isTargetOnly
-        ? "targets_set"
-        : "pending",
+      remarks: entry.remarks || (isTargetOnly ? `Targets set for ${dayStr}` : `Daily report for ${dayStr}`),
+      status: isCompleted ? "completed" : isTargetOnly ? "targets_set" : "pending",
+      target_flag: entry.target_flag,
+      achieve_flag: entry.achieve_flag,
 
-      // Map API fields to our metric keys with proper fallbacks
-      applications_target:
-        entry.application_target || entry.applications_target || 0,
-      applications_achieved:
-        entry.application_achieve || entry.applications_achieved || 0,
+      // Map API fields to our metric keys
+      applications_target: entry.application_target || 0,
+      applications_achieved: entry.application_achieve || 0,
       pop_target: entry.pop_target || 0,
       pop_achieved: entry.pop_achieve || 0,
       esign_target: entry.esign_target || 0,
@@ -267,13 +279,6 @@ export const generateHistoricalData = (apiData) => {
       sd_collection_target: entry.sd_collection_target || 0,
       sd_collection_achieved: entry.sd_collection_achieve || 0,
     };
-
-    // Ensure we have proper values (not undefined)
-    Object.keys(historicalEntry).forEach((key) => {
-      if (historicalEntry[key] === undefined) {
-        historicalEntry[key] = 0;
-      }
-    });
 
     console.log("Generated historical entry:", historicalEntry);
     return historicalEntry;
@@ -314,7 +319,7 @@ export const transformAsmData = (data) => {
     data.districts ||
     [];
 
-  // Always return consistent ASM structure
+  // Transform metrics data
   const transformedData = {
     zonalManager: {
       name: zonalManagerName,
@@ -336,6 +341,19 @@ export const transformAsmData = (data) => {
       calls_target: data.calls_target || 0,
       sd_collection_target: data.sd_collection_target || 0,
     },
+    // Include achievement data if available
+    achievements: {
+      application_achieve: data.application_achieve || 0,
+      pop_achieve: data.pop_achieve || 0,
+      esign_achieve: data.esign_achieve || 0,
+      new_taluk_achieve: data.new_taluk_achieve || 0,
+      new_live_partners_achieve: data.new_live_partners_achieve || 0,
+      activations_achieve: data.activations_achieve || 0,
+      calls_achieve: data.calls_achieve || 0,
+      sd_collection_achieve: data.sd_collection_achieve || 0,
+    },
+    target_flag: data.target_flag,
+    achieve_flag: data.achieve_flag,
   };
 
   console.log("Transformed ASM data:", transformedData);
@@ -367,5 +385,17 @@ export const getDefaultAsmData = () => {
       calls_target: 0,
       sd_collection_target: 0,
     },
+    achievements: {
+      application_achieve: 0,
+      pop_achieve: 0,
+      esign_achieve: 0,
+      new_taluk_achieve: 0,
+      new_live_partners_achieve: 0,
+      activations_achieve: 0,
+      calls_achieve: 0,
+      sd_collection_achieve: 0,
+    },
+    target_flag: 0,
+    achieve_flag: 0,
   };
 };

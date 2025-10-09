@@ -15,6 +15,7 @@ export default function DSRFormModal({
   successMessage,
   asmData,
   zmTargetsAvailable,
+  existingEntry,
   handleChange,
   handleSubmit,
   handleApplyTargets,
@@ -28,14 +29,30 @@ export default function DSRFormModal({
   };
 
   const getFormStatus = () => {
-    if (!lockedTargets) {
-      return { text: "Step 1: Set Your Targets", color: "bg-yellow-100 text-yellow-800", icon: "🎯" };
+    if (existingEntry?.isCompleted) {
+      return { 
+        text: "Completed - View Only", 
+        color: "bg-green-100 text-green-800", 
+        icon: "✅" 
+      };
+    } else if (!lockedTargets) {
+      return { 
+        text: "Step 1: Set Your Targets", 
+        color: "bg-yellow-100 text-yellow-800", 
+        icon: "🎯" 
+      };
     } else {
-      return { text: "Step 2: Fill Achievements", color: "bg-blue-100 text-blue-800", icon: "📊" };
+      return { 
+        text: "Step 2: Fill Achievements", 
+        color: "bg-blue-100 text-blue-800", 
+        icon: "📊" 
+      };
     }
   };
 
   const formStatus = getFormStatus();
+
+  const isViewOnly = existingEntry?.isCompleted;
 
   return (
     <motion.div
@@ -59,11 +76,12 @@ export default function DSRFormModal({
             <h3 className="text-base font-bold text-gray-800">📝 DSR Entry Form</h3>
             <p className="text-gray-600 text-xs mt-0.5">
               {currentFormData.date}
+              {existingEntry?.isCompleted && " (Completed - View Only)"}
             </p>
           </div>
           <div className="flex items-center space-x-2">
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${formStatus.color}`}>
-              {formStatus.icon} {formStatus.text.split(": ")[1]}
+              {formStatus.icon} {formStatus.text.split(": ")[1] || formStatus.text}
             </span>
             <button
               onClick={onClose}
@@ -90,7 +108,7 @@ export default function DSRFormModal({
                   onChange={handleChange}
                   className="w-full border border-gray-300 rounded px-2 py-1.5 text-xs focus:ring-1 focus:ring-red-500 focus:border-transparent"
                   required
-                  disabled={lockedTargets}
+                  disabled={lockedTargets || isViewOnly}
                 />
               </div>
               <div>
@@ -102,6 +120,7 @@ export default function DSRFormModal({
                   onChange={handleChange}
                   className="w-full border border-gray-300 rounded px-2 py-1.5 text-xs focus:ring-1 focus:ring-red-500 focus:border-transparent"
                   placeholder="Add notes..."
+                  disabled={isViewOnly}
                 />
               </div>
             </div>
@@ -123,7 +142,7 @@ export default function DSRFormModal({
             </div>
 
             {/* Apply Targets Button */}
-            {!lockedTargets && zmTargetsAvailable && (
+            {!lockedTargets && !isViewOnly && zmTargetsAvailable && (
               <div className="flex justify-end">
                 <motion.button
                   type="button"
@@ -154,20 +173,22 @@ export default function DSRFormModal({
             )}
 
             {/* Two-Step Instructions - Compact */}
-            <div className="bg-blue-50 border border-blue-200 rounded p-2">
-              <div className="flex items-start space-x-2">
-                <div className="flex-shrink-0 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold mt-0.5">
-                  i
-                </div>
-                <div>
-                  <h4 className="text-xs font-semibold text-blue-800 mb-0.5">Two-Step Process</h4>
-                  <ul className="text-xs text-blue-700 space-y-0.5">
-                    <li>• <strong>Step 1:</strong> Set targets → "Lock Targets"</li>
-                    <li>• <strong>Step 2:</strong> Fill achievements → "Submit DSR"</li>
-                  </ul>
+            {!isViewOnly && (
+              <div className="bg-blue-50 border border-blue-200 rounded p-2">
+                <div className="flex items-start space-x-2">
+                  <div className="flex-shrink-0 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold mt-0.5">
+                    i
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-semibold text-blue-800 mb-0.5">Two-Step Process</h4>
+                    <ul className="text-xs text-blue-700 space-y-0.5">
+                      <li>• <strong>Step 1:</strong> Set targets → "Lock Targets"</li>
+                      <li>• <strong>Step 2:</strong> Fill achievements → "Submit DSR"</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Compact Metrics Table */}
             <div className="overflow-x-auto -mx-1">
@@ -220,9 +241,11 @@ export default function DSRFormModal({
                                 name={`${metric.key}_target`}
                                 value={target}
                                 onChange={handleChange}
-                                disabled={lockedTargets}
+                                disabled={lockedTargets || isViewOnly}
                                 placeholder={zmTarget !== undefined && zmTarget !== null && zmTarget !== 0 ? zmTarget.toString() : "0"}
-                                className={`text-xs px-1.5 py-1 h-8 ${lockedTargets ? "bg-gray-100 cursor-not-allowed" : ""}`}
+                                className={`text-xs px-1.5 py-1 h-8 ${
+                                  lockedTargets || isViewOnly ? "bg-gray-100 cursor-not-allowed" : ""
+                                }`}
                               />
                             </td>
                             <td className="px-1.5 py-2">
@@ -231,9 +254,11 @@ export default function DSRFormModal({
                                 name={`${metric.key}_achieved`}
                                 value={achieved}
                                 onChange={handleChange}
-                                disabled={!lockedTargets}
+                                disabled={!lockedTargets || isViewOnly}
                                 placeholder="0"
-                                className={`text-xs px-1.5 py-1 h-8 ${!lockedTargets ? "bg-gray-100 cursor-not-allowed" : ""}`}
+                                className={`text-xs px-1.5 py-1 h-8 ${
+                                  !lockedTargets || isViewOnly ? "bg-gray-100 cursor-not-allowed" : ""
+                                }`}
                               />
                             </td>
                             <td className="px-1.5 py-2">
@@ -266,28 +291,39 @@ export default function DSRFormModal({
             </div>
 
             {/* Form Actions - Compact */}
-            <div className="flex justify-between items-center pt-2 border-t gap-2">
-              <div className="flex items-center space-x-2">
-                <span className="text-xs text-gray-600">
-                  Filled: {achievedMetricsCount}/{metrics.length}
-                </span>
-                {lockedTargets && (
-                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                    Locked 🔒
+            {!isViewOnly && (
+              <div className="flex justify-between items-center pt-2 border-t gap-2">
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs text-gray-600">
+                    Filled: {achievedMetricsCount}/{metrics.length}
                   </span>
-                )}
-              </div>
+                  {lockedTargets && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      Locked 🔒
+                    </span>
+                  )}
+                </div>
 
-              <motion.button
-                type="submit"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                disabled={isLoading}
-                className="bg-gradient-to-r from-red-500 to-red-600 text-white font-medium py-2 px-4 rounded text-xs disabled:opacity-50"
-              >
-                {isLoading ? "Submitting..." : lockedTargets ? "Submit DSR" : "Lock Targets"}
-              </motion.button>
-            </div>
+                <motion.button
+                  type="submit"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  disabled={isLoading}
+                  className="bg-gradient-to-r from-red-500 to-red-600 text-white font-medium py-2 px-4 rounded text-xs disabled:opacity-50"
+                >
+                  {isLoading ? "Submitting..." : lockedTargets ? "Submit DSR" : "Lock Targets"}
+                </motion.button>
+              </div>
+            )}
+
+            {/* View Only Message */}
+            {isViewOnly && (
+              <div className="text-center py-4 border-t">
+                <p className="text-sm text-gray-600">
+                  This DSR has been completed and is view-only.
+                </p>
+              </div>
+            )}
           </form>
         </div>
       </motion.div>
