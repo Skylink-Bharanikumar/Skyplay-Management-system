@@ -4,7 +4,6 @@ import { dummyZMData, dummyASMMetrics } from "../../../data/dummyASM";
 // Fetch Zonal Manager Data with real API
 export const fetchZonalManagerData = async () => {
   try {
-    const token = sessionStorage.getItem("token");
     console.log("🔑 Token:", token ? "Present" : "Missing");
 
     // Get real user data from localStorage (stored during login)
@@ -41,44 +40,47 @@ export const fetchZonalManagerData = async () => {
 
     // Fetch historical data from the new endpoint
     console.log("📥 Fetching historical data from API...");
-    const historicalResponse = await api.get("/zm-daily-target-list", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const historicalResponse = await api.get("/zm-daily-target-list", {});
 
     console.log("📊 Historical API Response:", historicalResponse.data);
 
     let historicalData = [];
-    if (historicalResponse.data.status === "success" && historicalResponse.data.data) {
-  historicalData = historicalResponse.data.data.map((entry) => ({
-  id: entry.id,
-  date: entry.date,
-  asmId: entry.asm.id,
-  asmAssigned: `${entry.asm.user.first_name} ${entry.asm.user.last_name}`,
-  
-  // Target fields - ensure these match the metric keys
-  applications_target: entry.application_target,
-  pop_target: entry.pop_target,
-  esign_target: entry.esign_target,
-  calls_target: entry.calls_target,
-  new_live_partners_target: entry.new_live_partners_target,
-  activations_target: entry.activations_target,
-  sd_collection_target: entry.sd_collection_target,
-  new_taluk_target: entry.new_taluk_target,
-  
-  // Achievement fields
-  applications_achieved: entry.application_achieve,
-  pop_achieved: entry.pop_achieve,
-  esign_achieved: entry.esign_achieve,
-  calls_achieved: entry.calls_achieve,
-  new_live_partners_achieved: entry.new_live_partners_achieve,
-  activations_achieved: entry.activations_achieve,
-  sd_collection_achieved: entry.sd_collection_achieve,
-  new_taluk_achieved: entry.new_taluk_achieve,
-  
-  month: new Date(entry.date).toLocaleString('default', { month: 'long' }),
-  year: new Date(entry.date).getFullYear(),
-  remarks: entry.remarks || "",
-}));
+    if (
+      historicalResponse.data.status === "success" &&
+      historicalResponse.data.data
+    ) {
+      historicalData = historicalResponse.data.data.map((entry) => ({
+        id: entry.id,
+        date: entry.date,
+        asmId: entry.asm.id,
+        asmAssigned: `${entry.asm.user.first_name} ${entry.asm.user.last_name}`,
+
+        // Target fields - ensure these match the metric keys
+        applications_target: entry.application_target,
+        pop_target: entry.pop_target,
+        esign_target: entry.esign_target,
+        calls_target: entry.calls_target,
+        new_live_partners_target: entry.new_live_partners_target,
+        activations_target: entry.activations_target,
+        sd_collection_target: entry.sd_collection_target,
+        new_taluk_target: entry.new_taluk_target,
+
+        // Achievement fields
+        applications_achieved: entry.application_achieve,
+        pop_achieved: entry.pop_achieve,
+        esign_achieved: entry.esign_achieve,
+        calls_achieved: entry.calls_achieve,
+        new_live_partners_achieved: entry.new_live_partners_achieve,
+        activations_achieved: entry.activations_achieve,
+        sd_collection_achieved: entry.sd_collection_achieve,
+        new_taluk_achieved: entry.new_taluk_achieve,
+
+        month: new Date(entry.date).toLocaleString("default", {
+          month: "long",
+        }),
+        year: new Date(entry.date).getFullYear(),
+        remarks: entry.remarks || "",
+      }));
     }
 
     console.log(`📈 Processed ${historicalData.length} historical records`);
@@ -104,7 +106,6 @@ export const fetchZonalManagerData = async () => {
 
     console.log("✅ Final ZM Data:", result);
     return result;
-
   } catch (error) {
     console.error("❌ API Error fetching ZM data:", {
       message: error.message,
@@ -141,17 +142,16 @@ export const fetchZonalManagerData = async () => {
 
 // Check if ASM+Date exists
 export const checkASMTargetExists = async (asmId, date) => {
-  const token = sessionStorage.getItem("token");
-  
-  console.log("🔍 Checking existing target:", { asmId, date, token: token ? "Present" : "Missing" });
+  console.log("🔍 Checking existing target:", {
+    asmId,
+    date,
+  });
 
   try {
-    const res = await api.get(`/zm-daily-target/?asm_id=${asmId}&date=${date}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    
+    const res = await api.get(`/zm-daily-target/?asm_id=${asmId}&date=${date}`);
+
     console.log("✅ Check target response:", res.data);
-    
+
     // Handle different response formats
     if (res.data && Array.isArray(res.data)) {
       const exists = res.data.length > 0;
@@ -159,7 +159,11 @@ export const checkASMTargetExists = async (asmId, date) => {
         console.log("⚠️ Duplicate found:", res.data[0]);
       }
       return exists ? res.data[0] : null;
-    } else if (res.data && res.data.results && Array.isArray(res.data.results)) {
+    } else if (
+      res.data &&
+      res.data.results &&
+      Array.isArray(res.data.results)
+    ) {
       const exists = res.data.results.length > 0;
       if (exists) {
         console.log("⚠️ Duplicate found:", res.data.results[0]);
@@ -172,7 +176,7 @@ export const checkASMTargetExists = async (asmId, date) => {
       }
       return exists ? res.data.data[0] : null;
     }
-    
+
     return null;
   } catch (err) {
     console.error("❌ Check existing target error:", {
@@ -187,12 +191,10 @@ export const checkASMTargetExists = async (asmId, date) => {
 
 // Submit or update targets with validation
 export const submitOrUpdateTargetsToASM = async (asmId, targetsData) => {
-  const token = sessionStorage.getItem("token");
-  
   console.log("🚀 Starting target submission:", {
     asmId,
     targetsData,
-    token: token ? "Present" : "Missing"
+    token: token ? "Present" : "Missing",
   });
 
   try {
@@ -207,7 +209,7 @@ export const submitOrUpdateTargetsToASM = async (asmId, targetsData) => {
 
     // Validate that at least one target is provided and not zero
     const hasValidTargets = Object.values(targetsData.targets || {}).some(
-      val => val && Number(val) > 0
+      (val) => val && Number(val) > 0
     );
 
     if (!hasValidTargets) {
@@ -217,10 +219,12 @@ export const submitOrUpdateTargetsToASM = async (asmId, targetsData) => {
     // Check for duplicates before submission
     console.log("🔍 Checking for duplicate date before submission...");
     const existing = await checkASMTargetExists(asmId, targetsData.date);
-    
+
     if (existing && existing.id) {
       console.log("❌ Duplicate date found, preventing API call");
-      throw new Error(`Target already exists for ${targetsData.date}. Please select a different date.`);
+      throw new Error(
+        `Target already exists for ${targetsData.date}. Please select a different date.`
+      );
     }
 
     // Map form data to API payload with proper field names
@@ -231,7 +235,8 @@ export const submitOrUpdateTargetsToASM = async (asmId, targetsData) => {
       pop_target: Number(targetsData.targets?.pop) || 0,
       esign_target: Number(targetsData.targets?.esign) || 0,
       new_taluk_target: Number(targetsData.targets?.new_taluk) || 0,
-      new_live_partners_target: Number(targetsData.targets?.new_live_partners) || 0,
+      new_live_partners_target:
+        Number(targetsData.targets?.new_live_partners) || 0,
       activations_target: Number(targetsData.targets?.activations) || 0,
       calls_target: Number(targetsData.targets?.calls) || 0,
       sd_collection_target: Number(targetsData.targets?.sd_collection) || 0,
@@ -242,21 +247,19 @@ export const submitOrUpdateTargetsToASM = async (asmId, targetsData) => {
 
     // Only create new target if no duplicate exists
     console.log("🆕 Creating new target");
-    const response = await api.post(`/zm-daily-target/`, payload, { 
+    const response = await api.post(`/zm-daily-target/`, payload, {
       headers: {
-        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
-      }
+      },
     });
 
     console.log("✅ API Response Success:", response.data);
 
-    return { 
-      success: true, 
-      message: "Targets assigned successfully", 
-      data: response.data 
+    return {
+      success: true,
+      message: "Targets assigned successfully",
+      data: response.data,
     };
-
   } catch (error) {
     console.error("❌ API Submission Error:", {
       message: error.message,
@@ -275,20 +278,25 @@ export const submitOrUpdateTargetsToASM = async (asmId, targetsData) => {
     }
 
     // Handle backend unique constraint error (in case our check fails)
-    if (error.response?.status === 400 && 
-        error.response?.data?.message?.includes("unique set")) {
-      throw new Error(`Target already exists for ${targetsData.date}. Please select a different date.`);
+    if (
+      error.response?.status === 400 &&
+      error.response?.data?.message?.includes("unique set")
+    ) {
+      throw new Error(
+        `Target already exists for ${targetsData.date}. Please select a different date.`
+      );
     }
 
     // Provide more specific error messages for other cases
     let errorMessage = "Failed to assign targets";
-    
+
     if (error.response?.status === 400) {
       errorMessage = "Invalid data format or missing required fields";
     } else if (error.response?.status === 401) {
       errorMessage = "Unauthorized: Please check your authentication token";
     } else if (error.response?.status === 403) {
-      errorMessage = "Forbidden: You don't have permission to perform this action";
+      errorMessage =
+        "Forbidden: You don't have permission to perform this action";
     } else if (error.response?.status === 404) {
       errorMessage = "Not Found: The requested resource was not found";
     } else if (error.response?.status === 500) {
@@ -303,13 +311,9 @@ export const submitOrUpdateTargetsToASM = async (asmId, targetsData) => {
 
 // Get all targets for dashboard (using the new endpoint)
 export const fetchAllTargets = async () => {
-  const token = sessionStorage.getItem("token");
-  
   try {
     console.log("📥 Fetching all targets from API...");
-    const response = await api.get("/zm-daily-target-list", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.get("/zm-daily-target-list");
 
     console.log("✅ All targets response:", response.data);
 
@@ -338,7 +342,9 @@ export const fetchAllTargets = async () => {
         calls_achieved: entry.calls_achieve,
         sd_collection_achieved: entry.sd_collection_achieve,
         // Additional info
-        month: new Date(entry.date).toLocaleString('default', { month: 'long' }),
+        month: new Date(entry.date).toLocaleString("default", {
+          month: "long",
+        }),
         year: new Date(entry.date).getFullYear(),
       }));
     }

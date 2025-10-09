@@ -104,17 +104,30 @@ export default function DSRApp() {
   const [teamPerformance, setTeamPerformance] = useState(0);
 
   // Authentication data
-  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
   const email = localStorage.getItem("email");
   const role = localStorage.getItem("role");
   const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
   const isAuthenticated = !!(token && email && isLoggedIn);
 
   // Only redirect from "/" if authenticated
-  useEffect(() => {
+  useEffect(async () => {
     if (location.pathname === "/") {
       if (!isAuthenticated) {
-        navigate("/login", { replace: true });
+        localStorage.removeItem("name");
+        localStorage.removeItem("role");
+        localStorage.removeItem("token");
+        localStorage.removeItem("isLoggedIn");
+        sessionStorage.removeItem("token");
+        await api
+          .post("/auth/logout")
+          .then(() => {
+            navigate("/login", { replace: true });
+          })
+          .catch((err) => {
+            console.error("Logout error:", err);
+          });
       } else {
         const targetRoute = getRouteForRole(role);
         navigate(targetRoute, { replace: true });
@@ -175,12 +188,12 @@ export default function DSRApp() {
                 </ProtectedRoute>
               }
             />
-             <Route
+            <Route
               path="/zmprofile"
               element={
                 <ProtectedRoute allowedRoles={["Zonal Manager", "ZM"]}>
                   <ZMNavbar activeTab={getActiveTab()}>
-                    <ZmProfile/>
+                    <ZmProfile />
                   </ZMNavbar>
                 </ProtectedRoute>
               }
@@ -200,7 +213,9 @@ export default function DSRApp() {
             <Route
               path="/csedashboard"
               element={
-                <ProtectedRoute allowedRoles={["Customer Service Executives", "CSE"]}>
+                <ProtectedRoute
+                  allowedRoles={["Customer Service Executives", "CSE"]}
+                >
                   <CSEDashboard />
                 </ProtectedRoute>
               }

@@ -69,13 +69,7 @@ const textVariants = {
 // API function to fetch partners data
 const fetchPartnersData = async () => {
   try {
-    const token = sessionStorage.getItem("token");
-
-    const response = await axios.get("/api/partners/", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const response = await axios.get("/api/partners/", {});
 
     if (response.data && response.data.success) {
       return response.data.data; // Array of partner objects
@@ -91,21 +85,21 @@ const fetchPartnersData = async () => {
 // Demo data for when API is not ready
 const demoPartners = [
   {
-    "ASM": "ASM Name 1",
-    "DISTRICTS": "District 1",
+    ASM: "ASM Name 1",
+    DISTRICTS: "District 1",
     "BTS ID": "P001",
     "BTS(TALUK)": "Taluk 1",
     "Partner Category": "primary",
-    "Partner Name": "John Doe"
+    "Partner Name": "John Doe",
   },
   {
-    "ASM": "ASM Name 2",
-    "DISTRICTS": "District 2",
+    ASM: "ASM Name 2",
+    DISTRICTS: "District 2",
     "BTS ID": "P002",
     "BTS(TALUK)": "Taluk 2",
     "Partner Category": "secondary",
-    "Partner Name": "Jane Smith"
-  }
+    "Partner Name": "Jane Smith",
+  },
 ];
 
 // Function to transform API data to component format
@@ -113,7 +107,7 @@ const transformApiData = (apiData) => {
   return apiData.map((partner, index) => ({
     uniqueId: partner["BTS ID"] || `partner-${index}`,
     name: partner["Partner Name"] || "Unknown Partner",
-    id: partner["BTS ID"] || `P${index.toString().padStart(3, '0')}`,
+    id: partner["BTS ID"] || `P${index.toString().padStart(3, "0")}`,
     category: (partner["Partner Category"] || "trial").toLowerCase(),
     amount: partner.amount || Math.floor(Math.random() * 20000) + 5000, // Demo amount
     status: "active", // Default status
@@ -122,7 +116,7 @@ const transformApiData = (apiData) => {
     joinDate: partner.joinDate || new Date().toISOString().split("T")[0],
     asm: partner["ASM"] || "Unknown ASM",
     district: partner["DISTRICTS"] || "Unknown District",
-    taluk: partner["BTS(TALUK)"] || "Unknown Taluk"
+    taluk: partner["BTS(TALUK)"] || "Unknown Taluk",
   }));
 };
 
@@ -190,9 +184,11 @@ export default function PartnerManagementWrapper() {
       <div className="min-h-screen bg-gray-50/30 flex items-center justify-center">
         <div className="text-center">
           <div className="text-red-500 text-4xl mb-4">⚠️</div>
-          <h3 className="text-lg font-medium text-gray-700 mb-2">Error Loading Data</h3>
+          <h3 className="text-lg font-medium text-gray-700 mb-2">
+            Error Loading Data
+          </h3>
           <p className="text-gray-500">{error}</p>
-          <button 
+          <button
             onClick={() => window.location.reload()}
             className="mt-4 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
           >
@@ -238,7 +234,9 @@ function PartnerManagement({ partners = [], onPartnerUpdate }) {
 
     const partner = {
       ...newPartner,
-      uniqueId: editingPartner ? editingPartner.uniqueId : Date.now().toString(),
+      uniqueId: editingPartner
+        ? editingPartner.uniqueId
+        : Date.now().toString(),
     };
 
     if (onPartnerUpdate) {
@@ -496,14 +494,16 @@ function PartnerManagement({ partners = [], onPartnerUpdate }) {
                   {
                     level: "Primary",
                     range: `₹${baseAmount.toLocaleString()}+`,
-                    color: "bg-gradient-to-br from-red-400 to-red-500 text-white",
+                    color:
+                      "bg-gradient-to-br from-red-400 to-red-500 text-white",
                   },
                   {
                     level: "Secondary",
                     range: `₹${(baseAmount * 0.5).toLocaleString()} - ₹${(
                       baseAmount - 1
                     ).toLocaleString()}`,
-                    color: "bg-gradient-to-br from-red-400 to-red-500 text-white",
+                    color:
+                      "bg-gradient-to-br from-red-400 to-red-500 text-white",
                   },
                   {
                     level: "Trial",
@@ -511,7 +511,8 @@ function PartnerManagement({ partners = [], onPartnerUpdate }) {
                       baseAmount * 0.5 -
                       1
                     ).toLocaleString()}`,
-                    color: "bg-gradient-to-br from-red-400 to-red-500 text-white",
+                    color:
+                      "bg-gradient-to-br from-red-400 to-red-500 text-white",
                   },
                 ].map((category, idx) => (
                   <motion.div

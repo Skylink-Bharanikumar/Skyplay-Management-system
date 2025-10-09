@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import SkyplayLogo from "../../../../../assets/Skyplay logo Landscape.png";
 import users from "../../../../../mock/users.json";
 import Skyplaylogo from "../../../../../assets/skyplay logo.jpg";
+import api from "../../../../../api/axios";
 
 export default function ZMNavbar({ children, activeTab, onOpenDSRModal }) {
   const navigate = useNavigate();
@@ -60,15 +61,21 @@ export default function ZMNavbar({ children, activeTab, onOpenDSRModal }) {
     },
   ]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem("email");
     localStorage.removeItem("name");
     localStorage.removeItem("role");
     localStorage.removeItem("token");
     localStorage.removeItem("isLoggedIn");
     sessionStorage.removeItem("token");
-
-    navigate("/login", { replace: true });
+    await api
+      .post("/auth/logout")
+      .then(() => {
+        navigate("/login", { replace: true });
+      })
+      .catch((err) => {
+        console.error("Logout error:", err);
+      });
   };
 
   const markNotificationAsRead = (id) => {

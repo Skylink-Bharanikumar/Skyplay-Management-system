@@ -60,15 +60,21 @@ export default function Navbar({ children, activeTab }) {
     },
   ]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem("name");
     localStorage.removeItem("role");
     localStorage.removeItem("token");
     localStorage.removeItem("isLoggedIn");
     sessionStorage.removeItem("token");
-
+    await api
+      .post("/auth/logout")
+      .then(() => {
+        navigate("/login", { replace: true });
+      })
+      .catch((err) => {
+        console.error("Logout error:", err);
+      });
     // Navigate to login page
-    navigate("/login", { replace: true });
   };
 
   const markNotificationAsRead = (id) => {

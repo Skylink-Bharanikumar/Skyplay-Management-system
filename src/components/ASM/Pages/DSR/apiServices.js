@@ -9,7 +9,7 @@ export const apiMetricsMap = {
   new_live_partners: "new_live_partners",
   activations: "activations",
   calls: "calls",
-  sd_collection: "sd_collection"
+  sd_collection: "sd_collection",
 };
 
 /**
@@ -17,79 +17,92 @@ export const apiMetricsMap = {
  */
 export const fetchAsmTargets = async (date = null) => {
   try {
-    const token = sessionStorage.getItem("token");
     let url = "/asm/targets/";
-    
+
     if (date) {
       url += `?date=${date}`;
       console.log("Fetching ASM targets for date:", date);
     } else {
       console.log("Fetching ASM profile data (no date)");
     }
-    
-    const response = await api.get(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+
+    const response = await api.get(url);
 
     console.log("ASM targets API response:", response.data);
 
     if (response.data && response.data.status === "success") {
       if (response.data.data && response.data.data.length > 0) {
         const targetData = response.data.data[0];
-        
+
         // Check if any target field has a value greater than 0
-        const hasTargets = date ? Object.keys(targetData).some(key => 
-          key.endsWith('_target') && targetData[key] > 0
-        ) : false;
-        
+        const hasTargets = date
+          ? Object.keys(targetData).some(
+              (key) => key.endsWith("_target") && targetData[key] > 0
+            )
+          : false;
+
         console.log("Target data found, hasTargets:", hasTargets, targetData);
-        
+
         return {
           ...targetData,
-          hasTargets: hasTargets
+          hasTargets: hasTargets,
         };
       } else {
         console.log("No target data found in response");
         // Return basic structure for profile even if no target data
-        return { 
+        return {
           hasTargets: false,
           asm: {
             zone_manager: { user: {} },
             states: [],
             zones: [],
             districts: [],
-            offices: []
-          }
+            offices: [],
+          },
         };
       }
     } else {
       console.log("API response status not success");
-      return { 
+      return {
         hasTargets: false,
         asm: {
           zone_manager: { user: {} },
           states: [],
           zones: [],
           districts: [],
-          offices: []
-        }
+          offices: [],
+        },
       };
     }
   } catch (error) {
     console.error("API Error fetching ASM targets:", error);
     // Return basic structure even on error
-    return { 
+    return {
       hasTargets: false,
       asm: {
         zone_manager: { user: {} },
         states: [],
         zones: [],
         districts: [],
-        offices: []
-      }
+        offices: [],
+      },
     };
+  }
+};
+
+export const fetchAsmDetails = async (date = null) => {
+  try {
+    let url = "/asm/details";
+
+    const response = await api.get(url);
+
+    console.log("ASM targets API response:", response.data);
+
+    if (response.data && response.data.status === "success") {
+    }
+  } catch (error) {
+    console.error("API Error fetching ASM details:", error);
+    return null;
   }
 };
 
@@ -98,20 +111,17 @@ export const fetchAsmTargets = async (date = null) => {
  */
 export const setAsmTargets = async (targetData) => {
   try {
-    const token = sessionStorage.getItem("token");
-    
     // Add target_flag = 1 for target setting
     const payload = {
       ...targetData,
       target_flag: 1,
-      achieve_flag: 0
+      achieve_flag: 0,
     };
 
     console.log("Submitting targets with payload:", payload);
 
     const response = await api.post("/asm/set-target/", payload, {
       headers: {
-        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
     });
@@ -122,7 +132,7 @@ export const setAsmTargets = async (targetData) => {
       // Return the actual created data if available
       return {
         ...response.data,
-        createdData: response.data.data || payload // Include the created record data
+        createdData: response.data.data || payload, // Include the created record data
       };
     } else {
       throw new Error(response.data?.message || "Failed to set targets");
@@ -138,20 +148,17 @@ export const setAsmTargets = async (targetData) => {
  */
 export const submitAsmAchievements = async (achievementData) => {
   try {
-    const token = sessionStorage.getItem("token");
-    
     // Add achieve_flag = 1 for achievement submission
     const payload = {
       ...achievementData,
       target_flag: 1,
-      achieve_flag: 1
+      achieve_flag: 1,
     };
 
     console.log("Submitting achievements with payload:", payload);
 
     const response = await api.post("/asm/set-target/", payload, {
       headers: {
-        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
     });
@@ -161,7 +168,9 @@ export const submitAsmAchievements = async (achievementData) => {
     if (response.data && response.data.status === "success") {
       return response.data;
     } else {
-      throw new Error(response.data?.message || "Failed to submit achievements");
+      throw new Error(
+        response.data?.message || "Failed to submit achievements"
+      );
     }
   } catch (error) {
     console.error("API Error submitting ASM achievements:", error);
@@ -174,16 +183,10 @@ export const submitAsmAchievements = async (achievementData) => {
  */
 export const fetchAsmHistory = async (startDate, endDate) => {
   try {
-    const token = sessionStorage.getItem("token");
     console.log("Fetching ASM history from:", startDate, "to:", endDate);
-    
+
     const response = await api.get(
-      `/asm/targets-achievement/?start_date=${startDate}&end_date=${endDate}&include_all=true`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
+      `/asm/targets-achievement/?start_date=${startDate}&end_date=${endDate}&include_all=true`
     );
 
     console.log("ASM history API response:", response.data);
@@ -212,12 +215,12 @@ export const generateHistoricalData = (apiData) => {
 
   return apiData.data.map((entry, index) => {
     const date = new Date(entry.date);
-    const dayStr = date.toLocaleDateString("en-US", { 
+    const dayStr = date.toLocaleDateString("en-US", {
       day: "2-digit",
       month: "short",
-      year: "numeric" 
+      year: "numeric",
     });
-    
+
     const monthStr = date.toLocaleString("default", { month: "short" });
     const year = date.getFullYear();
     const day = date.getDate();
@@ -233,12 +236,22 @@ export const generateHistoricalData = (apiData) => {
       day: day,
       month: monthStr,
       year: year,
-      remarks: entry.remarks || (isTargetOnly ? `Targets set for ${dayStr}` : `Daily report for ${dayStr}`),
-      status: isCompleted ? 'completed' : isTargetOnly ? 'targets_set' : 'pending',
-      
+      remarks:
+        entry.remarks ||
+        (isTargetOnly
+          ? `Targets set for ${dayStr}`
+          : `Daily report for ${dayStr}`),
+      status: isCompleted
+        ? "completed"
+        : isTargetOnly
+        ? "targets_set"
+        : "pending",
+
       // Map API fields to our metric keys with proper fallbacks
-      applications_target: entry.application_target || entry.applications_target || 0,
-      applications_achieved: entry.application_achieve || entry.applications_achieved || 0,
+      applications_target:
+        entry.application_target || entry.applications_target || 0,
+      applications_achieved:
+        entry.application_achieve || entry.applications_achieved || 0,
       pop_target: entry.pop_target || 0,
       pop_achieved: entry.pop_achieve || 0,
       esign_target: entry.esign_target || 0,
@@ -256,7 +269,7 @@ export const generateHistoricalData = (apiData) => {
     };
 
     // Ensure we have proper values (not undefined)
-    Object.keys(historicalEntry).forEach(key => {
+    Object.keys(historicalEntry).forEach((key) => {
       if (historicalEntry[key] === undefined) {
         historicalEntry[key] = 0;
       }
@@ -282,20 +295,24 @@ export const transformAsmData = (data) => {
   const asm = data.asm || {};
   const zoneManager = asm.zone_manager || {};
   const user = zoneManager.user || {};
-  
-  const zonalManagerName = user.first_name && user.last_name 
-    ? `${user.first_name} ${user.last_name}`
-    : data.zonal_manager_name || "Not Assigned";
+
+  const zonalManagerName =
+    user.first_name && user.last_name
+      ? `${user.first_name} ${user.last_name}`
+      : data.zonal_manager_name || "Not Assigned";
 
   const region = asm.states?.[0]?.name || data.region || "N/A";
   const zone = asm.zones?.[0]?.name || data.zone || "N/A";
 
-  const districts = asm.districts?.map((district) => ({
-    id: district.id || Math.random(),
-    name: district.name || "Unknown District",
-    state: asm.states?.[0]?.name || "N/A",
-    taluks: asm.offices?.map((office) => office.name) || [],
-  })) || data.districts || [];
+  const districts =
+    asm.districts?.map((district) => ({
+      id: district.id || Math.random(),
+      name: district.name || "Unknown District",
+      state: asm.states?.[0]?.name || "N/A",
+      taluks: asm.offices?.map((office) => office.name) || [],
+    })) ||
+    data.districts ||
+    [];
 
   // Always return consistent ASM structure
   const transformedData = {

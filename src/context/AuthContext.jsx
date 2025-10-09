@@ -5,11 +5,13 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [accessToken, setAccessToken] = useState(sessionStorage.getItem("token") || null);
+  const [accessToken, setAccessToken] = useState(
+    sessionStorage.getItem("token") || null
+  );
 
   // 🔄 Setup interceptor to inject token
   useEffect(() => {
-    const reqInterceptor = privateApi.interceptors.request.use(
+    const reqInterceptor = api.interceptors.request.use(
       (config) => {
         if (accessToken) {
           config.headers["Authorization"] = `Bearer ${accessToken}`;
@@ -19,7 +21,7 @@ export const AuthProvider = ({ children }) => {
       (error) => Promise.reject(error)
     );
 
-    const resInterceptor = privateApi.interceptors.response.use(
+    const resInterceptor = api.interceptors.response.use(
       (response) => response,
       async (error) => {
         const originalRequest = error.config;
@@ -31,11 +33,11 @@ export const AuthProvider = ({ children }) => {
               var bearerToken = res.headers["Authorization"];
               if (bearerToken) {
                 var token = bearerToken.split(" ")[1];
-                setAccessToken(token);
                 sessionStorage.setItem("token", token);
+                setAccessToken(token);
               }
               originalRequest.headers["Authorization"] = `Bearer ${token}`;
-              return privateApi(originalRequest);
+              return api(originalRequest);
             });
           } catch (err) {
             setUser(null);
