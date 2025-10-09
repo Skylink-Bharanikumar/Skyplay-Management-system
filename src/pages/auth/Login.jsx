@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import SkyplayLogo from "../../assets/Skyplay logo Landscape.png";
-import users from "../../mock/users.json"; // Local demo users
+import users from "../../mock/users.json";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../api/axios";
 
@@ -15,7 +15,6 @@ export default function Login() {
   const navigate = useNavigate();
   const { setAccessToken } = useAuth();
 
-  // Allowed roles
   const allowedRoles = [
     "Zonal Manager",
     "Area Sales Manager",
@@ -23,7 +22,6 @@ export default function Login() {
     "Customer Service Executives",
   ];
 
-  // Role-based routing function
   const getRouteForRole = (role) => {
     switch (role) {
       case "Zonal Manager":
@@ -35,11 +33,10 @@ export default function Login() {
       case "Customer Service Executives":
         return "/csedashboard";
       default:
-        return "/dashboard"; // fallback route
+        return "/dashboard";
     }
   };
 
-  // Handle Login
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -50,15 +47,20 @@ export default function Login() {
     localStorage.removeItem("name");
     localStorage.removeItem("role");
     sessionStorage.removeItem("token");
+    localStorage.removeItem("token"); // Also clear from localStorage
 
     // 1️⃣ Local login demo
     const localUser = users.find(
       (u) => u.email === email && u.password === password
     );
     if (localUser) {
+      // Store in localStorage for persistent session
       localStorage.setItem("email", localUser.email);
       localStorage.setItem("name", localUser.name);
       localStorage.setItem("role", localUser.role);
+      localStorage.setItem("token", "local-test-token");
+      localStorage.setItem("isLoggedIn", "true"); // Flag for session persistence
+      
       sessionStorage.setItem("token", "local-test-token");
       setAccessToken("local-test-token");
 
@@ -89,18 +91,19 @@ export default function Login() {
         const userName = res.user?.name || "";
         const userEmail = res.user?.email || email;
 
-        // Handle invalid or missing role
         if (!allowedRoles.includes(userRole)) {
-          // fallback to ASM
           userRole = "Area Sales Manager";
         }
 
-        // Save token and user info
-        setAccessToken(res.token);
-        sessionStorage.setItem("token", res.token);
+        // Store in localStorage for persistent session
+        localStorage.setItem("token", res.token);
         localStorage.setItem("email", userEmail);
         localStorage.setItem("name", userName);
         localStorage.setItem("role", userRole);
+        localStorage.setItem("isLoggedIn", "true"); // Flag for session persistence
+        
+        sessionStorage.setItem("token", res.token);
+        setAccessToken(res.token);
 
         console.log("Stored user data:", {
           email: userEmail,
@@ -108,7 +111,6 @@ export default function Login() {
           role: userRole,
         });
 
-        // Navigate based on role
         navigate(getRouteForRole(userRole), {
           state: {
             name: userName,
@@ -133,7 +135,6 @@ export default function Login() {
       <div className="absolute top-28 right-4 w-20 h-7 bg-white rounded-full opacity-70 shadow-lg md:top-40 md:right-20 md:w-32 md:h-12 animate-fade-in delay-100"></div>
       <div className="absolute bottom-24 left-8 w-20 h-6 bg-white rounded-full opacity-70 shadow-lg md:bottom-32 md:left-24 md:w-28 md:h-10 animate-fade-in delay-200"></div>
 
-      {/* Login Card */}
       <div className="bg-[#f3f3f3] backdrop-blur-sm p-4 rounded-xl shadow-2xl w-full max-w-md z-10 border-none sm:p-6 md:p-8 transition-all duration-500 ease-in-out animate-slide-up">
         <div className="text-center mb-6 md:mb-8">
           <img
@@ -154,7 +155,6 @@ export default function Login() {
             </p>
           )}
 
-          {/* Email */}
           <div className="mb-3 md:mb-4">
             <label className="block text-sm font-medium mb-1 md:mb-2 text-[#D50E00]">
               Email
@@ -169,7 +169,6 @@ export default function Login() {
             />
           </div>
 
-          {/* Password */}
           <div className="mb-3 md:mb-4">
             <label className="block text-sm font-medium mb-1 md:mb-2 text-[#D50E00]">
               Password
@@ -184,7 +183,6 @@ export default function Login() {
             />
           </div>
 
-          {/* Forgot password */}
           <div className="mb-4 text-right">
             <Link
               to="/forgot-password"
@@ -194,7 +192,6 @@ export default function Login() {
             </Link>
           </div>
 
-          {/* Submit */}
           <button
             type="submit"
             className="w-full bg-gradient-to-r from-[#D50E00] to-[#D50E00] text-white p-2 md:p-3 rounded-lg font-semibold hover:from-[#a30b00] hover:to-[#D50E00] transition-all duration-300 disabled:opacity-50 text-sm md:text-base"
@@ -231,7 +228,6 @@ export default function Login() {
         </form>
       </div>
 
-      {/* Tailwind animations */}
       <style>
         {`
           @keyframes fade-in {

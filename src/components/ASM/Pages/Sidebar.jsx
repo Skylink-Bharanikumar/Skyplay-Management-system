@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import SkyplayLogo from "../assets/Skyplay logo Landscape.png";
-import users from "../mock/users.json";
-import Skyplaylogo from "../assets/skyplay logo.jpg";
+import SkyplayLogo from "../../../assets/Skyplay logo Landscape.png";
+import users from "../../../mock/users.json";
+import Skyplaylogo from "../../../assets/skyplay logo.jpg";
 
 export default function Navbar({ children, activeTab }) {
   const navigate = useNavigate();
@@ -61,8 +61,14 @@ export default function Navbar({ children, activeTab }) {
   ]);
 
   const handleLogout = () => {
-    localStorage.removeItem("email");
-    navigate("/login");
+    localStorage.removeItem("name");
+    localStorage.removeItem("role");
+    localStorage.removeItem("token");
+    localStorage.removeItem("isLoggedIn");
+    sessionStorage.removeItem("token");
+
+    // Navigate to login page
+    navigate("/login", { replace: true });
   };
 
   const markNotificationAsRead = (id) => {

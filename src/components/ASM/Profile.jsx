@@ -1,9 +1,9 @@
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import Skyplaylogo from "../assets/skyplay logo.jpg";
-import { api } from "../api/axios"; 
-import mockUserData from "../mock/mockUserData.json";
+import Skyplaylogo from "../../assets/skyplay logo.jpg";
+import { api } from "../../api/axios";
+import mockUserData from "../../mock/mockUserData.json";
 
 export default function Profile() {
   const location = useLocation();
@@ -13,28 +13,33 @@ export default function Profile() {
   const axiosapi = api;
 
   const email = location.state?.email || localStorage.getItem("email") || "";
+  const role = localStorage.getItem("role") || "";
 
   useEffect(() => {
     const fetchUserData = async () => {
       try {
         setLoading(true);
         setError(null);
-        
+
         if (!email) {
-          throw new Error('No email provided');
+          throw new Error("No email provided");
         }
 
-        // 1️⃣ DEMO MODE: Use mock data for demonstration
-        // This will be replaced with actual API call once backend is ready
-        console.log("Demo mode: Using mock user data");
-        
+        // 1️⃣ DEMO MODE: Use mock data based on user role
+        console.log("Demo mode: Using mock user data for role:", role);
+
+        // Determine which mock data to use based on role
+        const baseMockData = role === "Zonal Manager" 
+          ? mockUserData.zonalManager 
+          : mockUserData.defaultUser;
+
         const demoUser = {
-          ...mockUserData.defaultUser,
-          name: localStorage.getItem("name") || mockUserData.defaultUser.name,
-          email: localStorage.getItem("email") || mockUserData.defaultUser.email,
-          role: localStorage.getItem("role") || mockUserData.defaultUser.role,
+          ...baseMockData,
+          name: localStorage.getItem("name") || baseMockData.name,
+          email: localStorage.getItem("email") || baseMockData.email,
+          role: localStorage.getItem("role") || baseMockData.role,
         };
-        
+
         setUser(demoUser);
         setLoading(false);
         return;
@@ -60,19 +65,22 @@ export default function Profile() {
           throw new Error('API unavailable, using demo data');
         }
         */
-
       } catch (error) {
         console.error("Error fetching user data:", error);
-        setError(error.message || 'Failed to fetch user data');
-        
+        setError(error.message || "Failed to fetch user data");
+
         // Fallback to demo data with localStorage values
+        const baseMockData = role === "Zonal Manager" 
+          ? mockUserData.zonalManager 
+          : mockUserData.defaultUser;
+
         const fallbackUser = {
-          ...mockUserData.defaultUser,
-          name: localStorage.getItem("name") || mockUserData.defaultUser.name,
-          email: localStorage.getItem("email") || mockUserData.defaultUser.email,
-          role: localStorage.getItem("role") || mockUserData.defaultUser.role,
+          ...baseMockData,
+          name: localStorage.getItem("name") || baseMockData.name,
+          email: localStorage.getItem("email") || baseMockData.email,
+          role: localStorage.getItem("role") || baseMockData.role,
         };
-        
+
         setUser(fallbackUser);
       } finally {
         setLoading(false);
@@ -83,18 +91,22 @@ export default function Profile() {
       fetchUserData();
     } else {
       setLoading(false);
-      setError('No email provided');
-      
+      setError("No email provided");
+
       // Use demo data when no email is provided
+      const baseMockData = role === "Zonal Manager" 
+        ? mockUserData.zonalManager 
+        : mockUserData.defaultUser;
+
       const fallbackUser = {
-        ...mockUserData.defaultUser,
-        name: localStorage.getItem("name") || mockUserData.defaultUser.name,
-        email: localStorage.getItem("email") || mockUserData.defaultUser.email,
-        role: localStorage.getItem("role") || mockUserData.defaultUser.role,
+        ...baseMockData,
+        name: localStorage.getItem("name") || baseMockData.name,
+        email: localStorage.getItem("email") || baseMockData.email,
+        role: localStorage.getItem("role") || baseMockData.role,
       };
       setUser(fallbackUser);
     }
-  }, [email, axiosapi]);
+  }, [email, axiosapi, role]);
 
   // Loading state
   if (loading) {
@@ -111,7 +123,7 @@ export default function Profile() {
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
           />
-          <motion.p 
+          <motion.p
             className="text-gray-600 font-medium"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -134,14 +146,16 @@ export default function Profile() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
         >
-          <motion.div 
+          <motion.div
             className="text-red-400 text-5xl mb-4"
             animate={{ scale: [1, 1.1, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
           >
             ⚠️
           </motion.div>
-          <h2 className="text-xl font-semibold text-gray-800 mb-2">Profile Not Found</h2>
+          <h2 className="text-xl font-semibold text-gray-800 mb-2">
+            Profile Not Found
+          </h2>
           <p className="text-gray-600 mb-6">{error}</p>
           <motion.button
             onClick={() => window.location.reload()}
@@ -171,7 +185,7 @@ export default function Profile() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <motion.h1 
+          <motion.h1
             className="text-4xl md:text-5xl font-bold text-gray-800 mb-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -180,7 +194,7 @@ export default function Profile() {
             Employee{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r  from-red-500 to-red-500 relative">
               Profile
-              <motion.span 
+              <motion.span
                 className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-600"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -188,8 +202,8 @@ export default function Profile() {
               />
             </span>
           </motion.h1>
-          
-          <motion.div 
+
+          <motion.div
             className="flex flex-col md:flex-row md:items-center gap-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -200,6 +214,11 @@ export default function Profile() {
               <span className="text-xs bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100">
                 Demo Mode
               </span>
+              {role === "Zonal Manager" && (
+                <span className="text-xs bg-purple-50 text-purple-600 px-2.5 py-1 rounded-full border border-purple-100">
+                  Zonal Manager
+                </span>
+              )}
               {error && (
                 <span className="text-xs bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full border border-amber-100">
                   Fallback Data
@@ -220,9 +239,9 @@ export default function Profile() {
               transition={{ duration: 0.6 }}
               whileHover={{ y: -2 }}
             >
-              <div className="bg-gradient-to-r from-gray-50 to-gray-75 h-20 relative border-b border-gray-100">
+              <div className={`bg-gradient-to-r ${role === "Zonal Manager" ? "from-purple-50 to-purple-75" : "from-gray-50 to-gray-75"} h-20 relative border-b border-gray-100`}>
                 <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2">
-                  <motion.div 
+                  <motion.div
                     className="relative"
                     whileHover={{ scale: 1.05 }}
                     transition={{ type: "spring", stiffness: 300 }}
@@ -237,7 +256,7 @@ export default function Profile() {
                         }}
                       />
                     </div>
-                    <motion.div 
+                    <motion.div
                       className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-400 rounded-full border-2 border-white"
                       animate={{ scale: [1, 1.2, 1] }}
                       transition={{ duration: 2, repeat: Infinity }}
@@ -245,9 +264,9 @@ export default function Profile() {
                   </motion.div>
                 </div>
               </div>
-              
+
               <div className="pt-16 pb-6 px-6 text-center">
-                <motion.h2 
+                <motion.h2
                   className="text-xl font-bold text-gray-900 mb-1"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -255,7 +274,7 @@ export default function Profile() {
                 >
                   {user.name}
                 </motion.h2>
-                <motion.p 
+                <motion.p
                   className="text-gray-600 font-medium text-sm mb-2"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -263,7 +282,7 @@ export default function Profile() {
                 >
                   {user.designation}
                 </motion.p>
-                <motion.p 
+                <motion.p
                   className="text-gray-500 text-xs uppercase tracking-wide font-medium"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -271,9 +290,9 @@ export default function Profile() {
                 >
                   {user.department}
                 </motion.p>
-                
+
                 <div className="mt-6 space-y-3">
-                  <motion.div 
+                  <motion.div
                     className="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-50"
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -284,7 +303,7 @@ export default function Profile() {
                       {user.employeeId}
                     </span>
                   </motion.div>
-                  <motion.div 
+                  <motion.div
                     className="flex justify-between items-center text-sm p-2 rounded-lg bg-gray-50"
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -310,10 +329,10 @@ export default function Profile() {
                 <div className="w-1.5 h-1.5 bg-gray-400 rounded-full mr-3"></div>
                 Employment Details
               </h3>
-              
+
               <div className="space-y-4">
                 {[
-                  { label: "Join Date", value: user.joinDate, format: 'date' },
+                  { label: "Join Date", value: user.joinDate, format: "date" },
                   { label: "Zone", value: user.zone },
                   { label: "Reporting To", value: user.reportingManager },
                 ].map((item, index) => (
@@ -328,14 +347,13 @@ export default function Profile() {
                       {item.label}
                     </p>
                     <p className="font-semibold text-gray-800 text-sm">
-                      {item.format === 'date' && item.value 
-                        ? new Date(item.value).toLocaleDateString('en-IN', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
+                      {item.format === "date" && item.value
+                        ? new Date(item.value).toLocaleDateString("en-IN", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
                           })
-                        : item.value
-                      }
+                        : item.value}
                     </p>
                   </motion.div>
                 ))}
@@ -355,9 +373,10 @@ export default function Profile() {
                 SkyPlay Technologies
               </h3>
               <p className="text-gray-300 text-sm mb-4 leading-relaxed">
-                Leading innovation in entertainment technology with cutting-edge solutions.
+                Leading innovation in entertainment technology with cutting-edge
+                solutions.
               </p>
-              <motion.div 
+              <motion.div
                 className="flex items-center text-gray-300 text-sm mb-2"
                 whileHover={{ x: 5 }}
               >
@@ -378,16 +397,17 @@ export default function Profile() {
                   info@skyplay.com
                 </a>
               </div>
-              <motion.p 
+              <motion.p
                 className="text-gray-400 text-xs mt-4 pt-3 border-t border-gray-600"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
               >
-                Last updated: {new Date().toLocaleDateString('en-IN', { 
-                  year: 'numeric', 
-                  month: 'short', 
-                  day: 'numeric' 
+                Last updated:{" "}
+                {new Date().toLocaleDateString("en-IN", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
                 })}
               </motion.p>
             </motion.div>
@@ -403,7 +423,7 @@ export default function Profile() {
                 {
                   label: "Date of Birth",
                   value: user.dateOfBirth,
-                  format: 'date'
+                  format: "date",
                 },
                 { label: "Blood Group", value: user.bloodGroup },
                 { label: "Employee ID", value: user.employeeId, mono: true },
@@ -422,7 +442,7 @@ export default function Profile() {
                 {
                   label: "Join Date",
                   value: user.joinDate,
-                  format: 'date'
+                  format: "date",
                 },
                 {
                   label: "Employment Status",
@@ -466,7 +486,7 @@ function InfoSection({ title, icon, fields, delay = 0 }) {
           {title}
         </h3>
       </div>
-      
+
       <div className="p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {fields.map((field, index) => (
@@ -489,22 +509,32 @@ function InfoSection({ title, icon, fields, delay = 0 }) {
 }
 
 // Enhanced Info Field Component
-function InfoField({ label, value, type = "text", format, span = 1, mono = false, badge = false, delay = 0 }) {
+function InfoField({
+  label,
+  value,
+  type = "text",
+  format,
+  span = 1,
+  mono = false,
+  badge = false,
+  delay = 0,
+}) {
   const formatValue = () => {
-    if (!value) return <span className="text-gray-400 italic">Not specified</span>;
-    
-    if (format === 'date') {
+    if (!value)
+      return <span className="text-gray-400 italic">Not specified</span>;
+
+    if (format === "date") {
       value = new Date(value).toLocaleDateString("en-IN", {
         year: "numeric",
         month: "long",
         day: "numeric",
       });
     }
-    
+
     if (type === "email") {
       return (
-        <motion.a 
-          href={`mailto:${value}`} 
+        <motion.a
+          href={`mailto:${value}`}
           className="text-gray-700 hover:text-red-500 hover:underline font-medium transition-colors"
           whileHover={{ x: 2 }}
         >
@@ -512,11 +542,11 @@ function InfoField({ label, value, type = "text", format, span = 1, mono = false
         </motion.a>
       );
     }
-    
+
     if (type === "phone") {
       return (
-        <motion.a 
-          href={`tel:${value.replace(/\s/g, '')}`} 
+        <motion.a
+          href={`tel:${value.replace(/\s/g, "")}`}
           className="text-gray-700 hover:text-red-500 hover:underline font-medium transition-colors"
           whileHover={{ x: 2 }}
         >
@@ -524,10 +554,10 @@ function InfoField({ label, value, type = "text", format, span = 1, mono = false
         </motion.a>
       );
     }
-    
+
     if (badge) {
       return (
-        <motion.span 
+        <motion.span
           className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-green-600 border border-green-100"
           whileHover={{ scale: 1.05 }}
         >
@@ -535,16 +565,20 @@ function InfoField({ label, value, type = "text", format, span = 1, mono = false
         </motion.span>
       );
     }
-    
+
     return (
-      <span className={`font-semibold text-gray-800 ${mono ? 'font-mono text-sm' : ''}`}>
+      <span
+        className={`font-semibold text-gray-800 ${
+          mono ? "font-mono text-sm" : ""
+        }`}
+      >
         {value}
       </span>
     );
   };
 
   return (
-    <motion.div 
+    <motion.div
       className={span === 2 ? "md:col-span-2" : ""}
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
@@ -553,9 +587,7 @@ function InfoField({ label, value, type = "text", format, span = 1, mono = false
       <p className="text-xs text-gray-500 uppercase font-medium tracking-wider mb-2">
         {label}
       </p>
-      <div className="min-h-[24px]">
-        {formatValue()}
-      </div>
+      <div className="min-h-[24px]">{formatValue()}</div>
     </motion.div>
   );
 }

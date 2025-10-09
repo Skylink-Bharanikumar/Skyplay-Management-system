@@ -17,6 +17,24 @@
     "reportingManager": "Rajesh Kumar",
     "employeeStatus": "Active"
   },
+  "zonalManager": {
+    "id": 1,
+    "name": "No Name",
+    "email": "No Email",
+    "role": "Zonal Manager",
+    "employeeId": "SKY-ZM-4567",
+    "address": "456 Corporate Tower, Central Zone, Delhi - 110001",
+    "zone": "Central Zone",
+    "designation": "Zonal Manager",
+    "dateOfBirth": "1985-12-10",
+    "bloodGroup": "A+",
+    "joinDate": "2020-01-20",
+    "phone": "+91 9123456780",
+    "avatar": "https://via.placeholder.com/150?text=ZM",
+    "department": "Operations",
+    "reportingManager": "National Sales Head",
+    "employeeStatus": "Active"
+  },
   "fallbackValues": {
     "name": "No Name",
     "email": "No Email",

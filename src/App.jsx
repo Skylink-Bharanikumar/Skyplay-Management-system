@@ -1,8 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 
-import DSRApp from "./components/DSRApp";
+
 import Login from "./pages/auth/Login";
 import ForgotPassword from "./pages/auth/ForgotPassword";
+import DSRApp from "./Routes/DSRApp";
 
 function App() {
   return (
