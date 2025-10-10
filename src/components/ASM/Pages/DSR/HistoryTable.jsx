@@ -3,7 +3,7 @@ import { metrics } from "../../../../utils/constants";
 import { Th } from "./TableComponents";
 import PerformanceBar from "./PerformanceBar";
 
-export default function HistoryTable({ historicalData }) {
+export default function HistoryTable({ historicalData, onEditAchievements }) {
   const calculatePercentage = (target, achieved) => {
     const numTarget = parseFloat(target) || 0;
     const numAchieved = parseFloat(achieved) || 0;
@@ -42,6 +42,12 @@ export default function HistoryTable({ historicalData }) {
         color: "bg-gray-100 text-gray-800",
         icon: "⏳",
       };
+    }
+  };
+
+  const handleEditClick = (entry) => {
+    if (entry.status === "targets_set" || (entry.target_flag === 1 && entry.achieve_flag === 0)) {
+      onEditAchievements(entry.date);
     }
   };
 
@@ -86,6 +92,7 @@ export default function HistoryTable({ historicalData }) {
                   </th>
                 ))}
                 <Th className="text-center">Overall</Th>
+                <Th className="text-center">Actions</Th>
               </tr>
             </thead>
 
@@ -104,6 +111,7 @@ export default function HistoryTable({ historicalData }) {
                   totalAchieved
                 );
                 const status = getStatusBadge(entry);
+                const canEditAchievements = entry.status === "targets_set" || (entry.target_flag === 1 && entry.achieve_flag === 0);
 
                 return (
                   <motion.tr
@@ -213,6 +221,26 @@ export default function HistoryTable({ historicalData }) {
                           Overall
                         </span>
                       </div>
+                    </td>
+
+                    {/* Actions Column */}
+                    <td className="px-2 sm:px-3 py-3 text-center">
+                      {canEditAchievements && (
+                        <motion.button
+                          onClick={() => handleEditClick(entry)}
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          className="bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium px-3 py-1.5 rounded transition-colors"
+                        >
+                          Edit Achievements
+                        </motion.button>
+                      )}
+                      {entry.status === "completed" && (
+                        <span className="text-xs text-gray-500">Completed</span>
+                      )}
+                      {entry.status === "pending" && (
+                        <span className="text-xs text-gray-500">Set Targets</span>
+                      )}
                     </td>
                   </motion.tr>
                 );

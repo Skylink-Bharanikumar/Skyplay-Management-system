@@ -69,7 +69,7 @@ export default function ZMNavbar({ children, activeTab, onOpenDSRModal }) {
     localStorage.removeItem("isLoggedIn");
     sessionStorage.removeItem("token");
     await api
-      .post("/auth/logout")
+      .post("/logout")
       .then(() => {
         navigate("/login", { replace: true });
       })

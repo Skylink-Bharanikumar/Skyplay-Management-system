@@ -9,6 +9,7 @@ export default function DSRFormModal({
   onClose,
   currentFormData,
   lockedTargets,
+  isEditingAchievements,
   achievedMetricsCount,
   isLoading,
   error,
@@ -34,6 +35,12 @@ export default function DSRFormModal({
         text: "Completed - View Only", 
         color: "bg-green-100 text-green-800", 
         icon: "✅" 
+      };
+    } else if (isEditingAchievements) {
+      return { 
+        text: "Update Achievements", 
+        color: "bg-blue-100 text-blue-800", 
+        icon: "📊" 
       };
     } else if (!lockedTargets) {
       return { 
@@ -77,6 +84,7 @@ export default function DSRFormModal({
             <p className="text-gray-600 text-xs mt-0.5">
               {currentFormData.date}
               {existingEntry?.isCompleted && " (Completed - View Only)"}
+              {isEditingAchievements && " (Editing Achievements)"}
             </p>
           </div>
           <div className="flex items-center space-x-2">
@@ -108,7 +116,7 @@ export default function DSRFormModal({
                   onChange={handleChange}
                   className="w-full border border-gray-300 rounded px-2 py-1.5 text-xs focus:ring-1 focus:ring-red-500 focus:border-transparent"
                   required
-                  disabled={lockedTargets || isViewOnly}
+                  disabled={lockedTargets || isViewOnly || isEditingAchievements}
                 />
               </div>
               <div>
@@ -142,7 +150,7 @@ export default function DSRFormModal({
             </div>
 
             {/* Apply Targets Button */}
-            {!lockedTargets && !isViewOnly && zmTargetsAvailable && (
+            {!lockedTargets && !isViewOnly && !isEditingAchievements && zmTargetsAvailable && (
               <div className="flex justify-end">
                 <motion.button
                   type="button"
@@ -173,7 +181,7 @@ export default function DSRFormModal({
             )}
 
             {/* Two-Step Instructions - Compact */}
-            {!isViewOnly && (
+            {!isViewOnly && !isEditingAchievements && (
               <div className="bg-blue-50 border border-blue-200 rounded p-2">
                 <div className="flex items-start space-x-2">
                   <div className="flex-shrink-0 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold mt-0.5">
@@ -185,6 +193,23 @@ export default function DSRFormModal({
                       <li>• <strong>Step 1:</strong> Set targets → "Lock Targets"</li>
                       <li>• <strong>Step 2:</strong> Fill achievements → "Submit DSR"</li>
                     </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Editing Achievements Instructions */}
+            {isEditingAchievements && (
+              <div className="bg-purple-50 border border-purple-200 rounded p-2">
+                <div className="flex items-start space-x-2">
+                  <div className="flex-shrink-0 w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs font-bold mt-0.5">
+                    i
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-semibold text-purple-800 mb-0.5">Update Achievements</h4>
+                    <p className="text-xs text-purple-700">
+                      You are updating achievements for existing targets. Fill in your actual achievements and submit.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -241,10 +266,10 @@ export default function DSRFormModal({
                                 name={`${metric.key}_target`}
                                 value={target}
                                 onChange={handleChange}
-                                disabled={lockedTargets || isViewOnly}
+                                disabled={lockedTargets || isViewOnly || isEditingAchievements}
                                 placeholder={zmTarget !== undefined && zmTarget !== null && zmTarget !== 0 ? zmTarget.toString() : "0"}
                                 className={`text-xs px-1.5 py-1 h-8 ${
-                                  lockedTargets || isViewOnly ? "bg-gray-100 cursor-not-allowed" : ""
+                                  lockedTargets || isViewOnly || isEditingAchievements ? "bg-gray-100 cursor-not-allowed" : ""
                                 }`}
                               />
                             </td>
@@ -254,10 +279,10 @@ export default function DSRFormModal({
                                 name={`${metric.key}_achieved`}
                                 value={achieved}
                                 onChange={handleChange}
-                                disabled={!lockedTargets || isViewOnly}
+                                disabled={(!lockedTargets && !isEditingAchievements) || isViewOnly}
                                 placeholder="0"
                                 className={`text-xs px-1.5 py-1 h-8 ${
-                                  !lockedTargets || isViewOnly ? "bg-gray-100 cursor-not-allowed" : ""
+                                  (!lockedTargets && !isEditingAchievements) || isViewOnly ? "bg-gray-100 cursor-not-allowed" : ""
                                 }`}
                               />
                             </td>
@@ -297,9 +322,9 @@ export default function DSRFormModal({
                   <span className="text-xs text-gray-600">
                     Filled: {achievedMetricsCount}/{metrics.length}
                   </span>
-                  {lockedTargets && (
+                  {(lockedTargets || isEditingAchievements) && (
                     <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                      Locked 🔒
+                      Targets Locked 🔒
                     </span>
                   )}
                 </div>
@@ -311,7 +336,13 @@ export default function DSRFormModal({
                   disabled={isLoading}
                   className="bg-gradient-to-r from-red-500 to-red-600 text-white font-medium py-2 px-4 rounded text-xs disabled:opacity-50"
                 >
-                  {isLoading ? "Submitting..." : lockedTargets ? "Submit DSR" : "Lock Targets"}
+                  {isLoading 
+                    ? "Submitting..." 
+                    : isEditingAchievements 
+                      ? "Update Achievements" 
+                      : lockedTargets 
+                        ? "Submit DSR" 
+                        : "Lock Targets"}
                 </motion.button>
               </div>
             )}

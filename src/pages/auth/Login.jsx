@@ -4,6 +4,7 @@ import SkyplayLogo from "../../assets/Skyplay logo Landscape.png";
 import users from "../../mock/users.json";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../api/axios";
+import axios from "axios";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -78,7 +79,7 @@ export default function Login() {
 
     // 2️⃣ Backend login
     try {
-      const response = await axiosapi.post("/login", {
+      const response = await api.post("/login", {
         username: email,
         password: password,
       });
