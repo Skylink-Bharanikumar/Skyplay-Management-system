@@ -7,9 +7,8 @@ import {
   useLocation,
 } from "react-router-dom";
 import Sidebar from "../components/ASM/Pages/Sidebar";
-import Dashboard from "../components/ASM/Pages/Report";
+import Dashboard from "../components/ASM/Pages/ASM Reports/Report";
 import Partners from "../components/ASM/Pages/Partners";
-import Activities from "../components/ASM/Pages/Activities";
 import Reports from "../components/ASM/Pages/Dashboard";
 import Profile from "../components/ASM/Profile";
 import ZMDashboard from "../components/ZM/components/Pages/ZMDashboard/zmdashboard";
@@ -25,6 +24,7 @@ import ZonalActivity from "../components/ZM/components/Pages/ZMActivity/Zonalact
 import ZmProfile from "../components/ZM/components/Pages/ZMProfile/ZmProfile";
 import DSRFormContent from "../components/ASM/Pages/DSR/DSRFormContent";
 import api from "../api/axios";
+import Activities from "../components/ASM/Pages/ASM Activity/Activities";
 
 // Helper function to get route based on role
 const getRouteForRole = (role) => {

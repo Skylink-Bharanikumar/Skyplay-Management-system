@@ -51,31 +51,31 @@ export default function Login() {
     localStorage.removeItem("token"); // Also clear from localStorage
 
     // 1️⃣ Local login demo
-    // const localUser = users.find(
-    //   (u) => u.email === email && u.password === password
-    // );
-    // if (localUser) {
-    //   // Store in localStorage for persistent session
-    //   localStorage.setItem("email", localUser.email);
-    //   localStorage.setItem("name", localUser.name);
-    //   localStorage.setItem("role", localUser.role);
-    //   localStorage.setItem("token", "local-test-token");
-    //   localStorage.setItem("isLoggedIn", "true"); // Flag for session persistence
+    const localUser = users.find(
+      (u) => u.email === email && u.password === password
+    );
+    if (localUser) {
+      // Store in localStorage for persistent session
+      localStorage.setItem("email", localUser.email);
+      localStorage.setItem("name", localUser.name);
+      localStorage.setItem("role", localUser.role);
+      localStorage.setItem("token", "local-test-token");
+      localStorage.setItem("isLoggedIn", "true"); // Flag for session persistence
 
-    //   sessionStorage.setItem("token", "local-test-token");
-    //   setAccessToken("local-test-token");
+      sessionStorage.setItem("token", "local-test-token");
+      setAccessToken("local-test-token");
 
-    //   navigate(getRouteForRole(localUser.role), {
-    //     state: {
-    //       email: localUser.email,
-    //       name: localUser.name,
-    //       role: localUser.role,
-    //     },
-    //   });
+      navigate(getRouteForRole(localUser.role), {
+        state: {
+          email: localUser.email,
+          name: localUser.name,
+          role: localUser.role,
+        },
+      });
 
-    //   setLoading(false);
-    //   return;
-    // }
+      setLoading(false);
+      return;
+    }
 
     // 2️⃣ Backend login
     try {

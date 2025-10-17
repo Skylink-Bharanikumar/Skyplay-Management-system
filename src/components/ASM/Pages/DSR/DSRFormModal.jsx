@@ -1,3 +1,4 @@
+// DSRFormModal.jsx - Updated
 import { motion } from "framer-motion";
 import { metrics } from "../../../../utils/constants";
 import { Th, Input } from "./TableComponents";
@@ -10,12 +11,12 @@ export default function DSRFormModal({
   currentFormData,
   lockedTargets,
   isEditingAchievements,
-  achievedMetricsCount,
   isLoading,
   error,
   successMessage,
   asmData,
   zmTargetsAvailable,
+  zmDataForDate,
   existingEntry,
   handleChange,
   handleSubmit,
@@ -58,8 +59,13 @@ export default function DSRFormModal({
   };
 
   const formStatus = getFormStatus();
-
   const isViewOnly = existingEntry?.isCompleted;
+
+  // Count filled metrics
+  const achievedMetricsCount = metrics.filter(metric => {
+    const achieved = currentFormData[`${metric.key}_achieved`];
+    return achieved !== "" && achieved !== "0";
+  }).length;
 
   return (
     <motion.div
@@ -143,14 +149,14 @@ export default function DSRFormModal({
                 <span className="mr-1">{zmTargetsAvailable ? "✅" : "⚠️"}</span>
                 <span>
                   {zmTargetsAvailable 
-                    ? "ZM targets available" 
-                    : "No ZM targets found"}
+                    ? "ZM targets applied for this date" 
+                    : "No ZM targets applied yet"}
                 </span>
               </div>
             </div>
 
             {/* Apply Targets Button */}
-            {!lockedTargets && !isViewOnly && !isEditingAchievements && zmTargetsAvailable && (
+            {!lockedTargets && !isViewOnly && !isEditingAchievements && (
               <div className="flex justify-end">
                 <motion.button
                   type="button"
@@ -158,7 +164,7 @@ export default function DSRFormModal({
                   disabled={isLoading}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="bg-gradient-to-r from-green-500 to-green-600 text-white font-medium py-1.5 px-3 rounded text-xs disabled:opacity-50"
+                  className="bg-gradient-to-r from-green-500 to-green-600 text-white font-medium py-1.5 px-3 rounded text-xs disabled:opacity-50 hover:shadow-lg transition-shadow"
                 >
                   {isLoading ? "Loading..." : "Apply ZM Targets"}
                 </motion.button>
@@ -234,7 +240,9 @@ export default function DSRFormModal({
                         const target = currentFormData[`${metric.key}_target`];
                         const achieved = currentFormData[`${metric.key}_achieved`];
                         const apiKey = apiMetricsMap[metric.key];
-                        const zmTarget = asmData?.metrics?.[`${apiKey}_target`];
+                        
+                        // Get ZM target from zmDataForDate (only if Apply ZM Targets was clicked)
+                        const zmTarget = zmDataForDate ? zmDataForDate[`${apiKey}_target`] : null;
                         const percentage = calculatePercentage(target, achieved);
 
                         return (
@@ -267,7 +275,7 @@ export default function DSRFormModal({
                                 value={target}
                                 onChange={handleChange}
                                 disabled={lockedTargets || isViewOnly || isEditingAchievements}
-                                placeholder={zmTarget !== undefined && zmTarget !== null && zmTarget !== 0 ? zmTarget.toString() : "0"}
+                                placeholder="0"
                                 className={`text-xs px-1.5 py-1 h-8 ${
                                   lockedTargets || isViewOnly || isEditingAchievements ? "bg-gray-100 cursor-not-allowed" : ""
                                 }`}
@@ -334,7 +342,7 @@ export default function DSRFormModal({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   disabled={isLoading}
-                  className="bg-gradient-to-r from-red-500 to-red-600 text-white font-medium py-2 px-4 rounded text-xs disabled:opacity-50"
+                  className="bg-gradient-to-r from-red-500 to-red-600 text-white font-medium py-2 px-4 rounded text-xs disabled:opacity-50 hover:shadow-lg transition-shadow"
                 >
                   {isLoading 
                     ? "Submitting..." 

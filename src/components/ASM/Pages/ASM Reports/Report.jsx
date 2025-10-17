@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getSDCollections } from "./reportApi"; 
 
-// Sample metrics data (since the original imports from "../../utils/constants")
+// Sample metrics data for DSR reports
 const metrics = [
   { key: "sales", label: "Sales Calls" },
   { key: "leads", label: "New Leads" },
@@ -17,52 +18,75 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
       .split("T")[0],
     end: new Date().toISOString().split("T")[0],
   });
-  const [filteredData, setFilteredData] = useState([]);
+  const [sdCollections, setSdCollections] = useState([]);
+  const [filteredCollections, setFilteredCollections] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
+  // Fetch SD collections
   useEffect(() => {
-    const filteredPartners = partners.filter((partner) => {
-      const partnerDate =
-        partner.joinDate || new Date().toISOString().split("T")[0];
-      return partnerDate >= dateRange.start && partnerDate <= dateRange.end;
-    });
+    fetchSDCollections();
+  }, []);
 
-    const securityDepositData = filteredPartners.map((partner) => ({
-      ...partner,
-      securityDeposits: partner.amount || 0,
-      collected: calculateCollectedAmount(partner),
-      date: partner.joinDate || new Date().toISOString().split("T")[0],
-    }));
+  // Filter collections by date range
+  useEffect(() => {
+    if (sdCollections.length > 0) {
+      const filtered = sdCollections.filter((collection) => {
+        const collectionDate = collection.date;
+        return collectionDate >= dateRange.start && collectionDate <= dateRange.end;
+      });
+      setFilteredCollections(filtered);
+    }
+  }, [dateRange, sdCollections]);
 
-    setFilteredData(securityDepositData);
-  }, [dateRange, partners]);
-
-  const calculateCollectedAmount = (partner) => {
-    if (partner.status === "active") {
-      return partner.amount || 0;
-    } else {
-      return Math.floor((partner.amount || 0) * 0.5);
+  const fetchSDCollections = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getSDCollections();
+      setSdCollections(data);
+    } catch (err) {
+      setError("Failed to fetch security deposit collections");
+      console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const totalSecurityDeposits = filteredData.reduce(
-    (sum, partner) => sum + partner.securityDeposits,
-    0
-  );
-  const totalCollected = filteredData.reduce(
-    (sum, partner) => sum + partner.collected,
-    0
-  );
-  const collectionRate =
-    totalSecurityDeposits > 0
-      ? (totalCollected / totalSecurityDeposits) * 100
-      : 0;
+  const calculateSummary = (collections) => {
+    const totalAmount = collections.reduce(
+      (sum, collection) => sum + parseFloat(collection.amount || 0),
+      0
+    );
+    
+    const completedCollections = collections.filter(
+      (collection) => collection.status === "completed"
+    );
+    
+    const collectedAmount = completedCollections.reduce(
+      (sum, collection) => sum + parseFloat(collection.amount || 0),
+      0
+    );
+    
+    const collectionRate = totalAmount > 0 ? (collectedAmount / totalAmount) * 100 : 0;
+    
+    return {
+      totalAmount,
+      collectedAmount,
+      collectionRate,
+      pendingCount: collections.filter(c => c.status === "pending").length,
+      completedCount: completedCollections.length,
+    };
+  };
+
+  const summary = calculateSummary(filteredCollections);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className=" bg-gradient-to-br from-gray-50 via-white to-gray-100 p-6 sm:p-8"
+      className="bg-gradient-to-br from-gray-50 via-white to-gray-100 p-6 sm:p-8"
     >
       <div className="max-w-10xl mx-auto">
         {/* Header */}
@@ -72,14 +96,14 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="mb-8 text-center sm:text-left"
         >
-           <motion.h1 
+          <motion.h1 
             className="text-4xl md:text-5xl font-bold text-gray-800 mb-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.1 }}
           >
             Reports &{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r  from-red-500 to-red-500 relative">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-500 relative">
               Analytics
               <motion.span 
                 className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-500"
@@ -128,44 +152,44 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
 
         {/* Date Range Filter */}
         <motion.div
-  initial={{ scale: 0.95, opacity: 0 }}
-  animate={{ scale: 1, opacity: 1 }}
-  transition={{ duration: 0.5, delay: 0.4 }}
-  className="bg-white p-4 sm:p-6 rounded-lg shadow-lg mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full max-w-full mx-auto"
->
-  <span className="text-gray-700 font-medium w-full sm:w-auto">Date Range:</span>
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="bg-white p-4 sm:p-6 rounded-lg shadow-lg mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full max-w-full mx-auto"
+        >
+          <span className="text-gray-700 font-medium w-full sm:w-auto">Date Range:</span>
 
-  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
-    <motion.input
-      type="date"
-      value={dateRange.start}
-      onChange={(e) =>
-        setDateRange({ ...dateRange, start: e.target.value })
-      }
-      whileFocus={{ scale: 1.02 }}
-      className="border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-base w-full sm:w-40"
-    />
-    <span className="mx-0 sm:mx-2 text-gray-600">to</span>
-    <motion.input
-      type="date"
-      value={dateRange.end}
-      onChange={(e) =>
-        setDateRange({ ...dateRange, end: e.target.value })
-      }
-      whileFocus={{ scale: 1.02 }}
-      className="border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-base w-full sm:w-40"
-    />
-  </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
+            <motion.input
+              type="date"
+              value={dateRange.start}
+              onChange={(e) =>
+                setDateRange({ ...dateRange, start: e.target.value })
+              }
+              whileFocus={{ scale: 1.02 }}
+              className="border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-base w-full sm:w-40"
+            />
+            <span className="mx-0 sm:mx-2 text-gray-600">to</span>
+            <motion.input
+              type="date"
+              value={dateRange.end}
+              onChange={(e) =>
+                setDateRange({ ...dateRange, end: e.target.value })
+              }
+              whileFocus={{ scale: 1.02 }}
+              className="border-2 border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-base w-full sm:w-40"
+            />
+          </div>
 
-  <motion.button
-    whileHover={{ scale: 1.05 }}
-    whileTap={{ scale: 0.95 }}
-    className="bg-gradient-to-r from-red-500 to-red-500 hover:from-red-600 hover:to-red-600 text-white px-6 py-2 rounded-lg font-semibold shadow-lg w-full sm:w-auto mt-2 sm:mt-0"
-  >
-    Apply Filter
-  </motion.button>
-</motion.div>
-
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={fetchSDCollections}
+            className="bg-gradient-to-r from-red-500 to-red-500 hover:from-red-600 hover:to-red-600 text-white px-6 py-2 rounded-lg font-semibold shadow-lg w-full sm:w-auto mt-2 sm:mt-0"
+          >
+            Apply Filter
+          </motion.button>
+        </motion.div>
 
         {/* Security Deposits Content */}
         <AnimatePresence mode="wait">
@@ -178,30 +202,66 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
               transition={{ duration: 0.3 }}
               className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 mb-6"
             >
-              <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-6">
-                Security Deposit Collections
-              </h2>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+                <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
+                  Security Deposit Collections
+                </h2>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={fetchSDCollections}
+                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm mt-2 sm:mt-0"
+                >
+                  🔄 Refresh Data
+                </motion.button>
+              </div>
+
+              {loading && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center py-4 text-gray-600"
+                >
+                  Loading security deposit collections...
+                </motion.div>
+              )}
+
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6"
+                >
+                  {error}
+                </motion.div>
+              )}
 
               {/* Summary Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-8">
                 {[
                   {
                     label: "Total Security Deposits",
-                    value: totalSecurityDeposits,
-                    bg: "gray",
+                    value: summary.totalAmount,
+                    bg: "blue",
                     symbol: "₹",
                   },
                   {
                     label: "Amount Collected",
-                    value: totalCollected,
-                    bg: "gray",
+                    value: summary.collectedAmount,
+                    bg: "green",
                     symbol: "₹",
                   },
                   {
                     label: "Collection Rate",
-                    value: collectionRate.toFixed(2),
-                    bg: "gray",
+                    value: summary.collectionRate.toFixed(2),
+                    bg: "purple",
                     symbol: "%",
+                  },
+                  {
+                    label: "Completed Collections",
+                    value: `${summary.completedCount}/${filteredCollections.length}`,
+                    bg: "orange",
+                    symbol: "✓",
                   },
                 ].map((card) => (
                   <motion.div
@@ -211,7 +271,7 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
                   >
                     <div>
                       <h3
-                        className={`text-${card.bg}-800 font-medium text-base`}
+                        className={`text-${card.bg}-800 font-medium text-sm`}
                       >
                         {card.label}
                       </h3>
@@ -235,19 +295,20 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
                 ))}
               </div>
 
-              {/* Partners Table */}
+              {/* SD Collections Table */}
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200 text-sm sm:text-base">
                   <thead className="bg-gray-50">
                     <tr>
                       {[
+                        "ID",
                         "Partner",
-                        "Category",
+                        "ASM",
+                        "Zone Manager",
+                        "Date",
+                        "Amount",
                         "Status",
-                        "Security Deposit",
-                        "Collected",
-                        "Balance",
-                        "Collection Status",
+                        "Note",
                       ].map((header) => (
                         <th
                           key={header}
@@ -259,81 +320,76 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {filteredData.map((partner) => (
+                    {filteredCollections.map((collection) => (
                       <motion.tr
-                        key={partner.uniqueId}
+                        key={collection.id}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3 }}
                         className="hover:bg-gray-50"
                       >
+                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap text-gray-900 font-medium">
+                          #{collection.id}
+                        </td>
                         <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
                           <div className="flex flex-col">
-                            <div className="text-gray-900 font-medium text-base">
-                              {partner.name}
+                            <div className="text-gray-900 font-medium">
+                              {collection.partner?.name || "N/A"}
                             </div>
-                            <div className="text-gray-500 text-xs sm:text-sm">
-                              ID: {partner.id}
+                            <div className="text-gray-500 text-xs">
+                              {collection.partner?.email || ""}
                             </div>
                           </div>
                         </td>
                         <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
-                          <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              partner.category === "primary"
-                                ? "bg-red-100 text-red-800"
-                                : partner.category === "secondary"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {partner.category === "primary" && "🏆"}
-                            {partner.category === "secondary" && "🥈"}
-                            {partner.category === "trial" && "🎯"}
-                            {partner.category?.toUpperCase()}
-                          </span>
+                          {collection.asm?.user ? (
+                            <div className="flex flex-col">
+                              <div className="text-gray-900">
+                                {collection.asm.user.first_name} {collection.asm.user.last_name}
+                              </div>
+                              <div className="text-gray-500 text-xs">
+                                @{collection.asm.user.username}
+                              </div>
+                            </div>
+                          ) : (
+                            "N/A"
+                          )}
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
+                          {collection.zone_manager?.user ? (
+                            <div className="flex flex-col">
+                              <div className="text-gray-900">
+                                {collection.zone_manager.user.first_name} {collection.zone_manager.user.last_name}
+                              </div>
+                              <div className="text-gray-500 text-xs">
+                                @{collection.zone_manager.user.username}
+                              </div>
+                            </div>
+                          ) : (
+                            "N/A"
+                          )}
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
+                          {new Date(collection.date).toLocaleDateString()}
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap font-semibold">
+                          ₹{parseFloat(collection.amount).toLocaleString()}
                         </td>
                         <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
                           <span
                             className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              partner.status === "active"
+                              collection.status === "completed"
                                 ? "bg-emerald-100 text-emerald-800"
-                                : "bg-red-100 text-red-800"
-                            }`}
-                          >
-                            {partner.status === "active"
-                              ? "ACTIVE"
-                              : "INACTIVE"}
-                          </span>
-                        </td>
-                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
-                          ₹{partner.securityDeposits.toLocaleString()}
-                        </td>
-                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
-                          ₹{partner.collected.toLocaleString()}
-                        </td>
-                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
-                          ₹
-                          {(
-                            partner.securityDeposits - partner.collected
-                          ).toLocaleString()}
-                        </td>
-                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap">
-                          <span
-                            className={`px-2 inline-flex text-xs sm:text-sm leading-5 font-semibold rounded-full ${
-                              partner.collected >= partner.securityDeposits
-                                ? "bg-emerald-100 text-emerald-800"
-                                : partner.collected > 0
+                                : collection.status === "pending"
                                 ? "bg-amber-100 text-amber-800"
                                 : "bg-red-100 text-red-800"
                             }`}
                           >
-                            {partner.collected >= partner.securityDeposits
-                              ? "Completed"
-                              : partner.collected > 0
-                              ? "Partial"
-                              : "Pending"}
+                            {collection.status?.toUpperCase() || "UNKNOWN"}
                           </span>
+                        </td>
+                        <td className="px-4 sm:px-6 py-3 whitespace-nowrap text-gray-600 max-w-xs truncate">
+                          {collection.note || "-"}
                         </td>
                       </motion.tr>
                     ))}
@@ -341,14 +397,14 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
                 </table>
               </div>
 
-              {filteredData.length === 0 && (
+              {!loading && filteredCollections.length === 0 && (
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.5 }}
                   className="text-center py-8 text-gray-500 text-base"
                 >
-                  No security deposit data available for the selected date range
+                  No security deposit collections found for the selected date range
                 </motion.div>
               )}
             </motion.div>
@@ -524,4 +580,5 @@ function Dashboard({ partners = [], dsrData = {}, onPartnerUpdate }) {
     </motion.div>
   );
 }
+
 export default Dashboard;

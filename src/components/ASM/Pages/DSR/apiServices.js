@@ -28,6 +28,8 @@ const handleApiError = (error, operation) => {
 
 /**
  * Fetch ASM targets for a specific date
+ * @param {string} date - Optional date in YYYY-MM-DD format
+ * @returns {Object} Target data with hasTargets flag
  */
 export const fetchAsmTargets = async (date = null) => {
   try {
@@ -49,12 +51,15 @@ export const fetchAsmTargets = async (date = null) => {
     console.log("No target data found, returning default");
     return getDefaultAsmData();
   } catch (error) {
+    console.error("Error fetching ASM targets:", error);
     return handleApiError(error, "fetch ASM targets");
   }
 };
 
 /**
  * Check if targets are already set for a date
+ * @param {string} date - Date in YYYY-MM-DD format
+ * @returns {Object} Existing targets info
  */
 export const checkExistingTargets = async (date) => {
   try {
@@ -81,6 +86,8 @@ export const checkExistingTargets = async (date) => {
 
 /**
  * Set ASM targets
+ * @param {Object} targetData - Target data to submit
+ * @returns {Object} API response
  */
 export const setAsmTargets = async (targetData) => {
   try {
@@ -111,12 +118,17 @@ export const setAsmTargets = async (targetData) => {
       throw new Error(response.data?.message || "Failed to set targets");
     }
   } catch (error) {
-    return handleApiError(error, "set ASM targets");
+    // Pass through the original error to preserve the message
+    console.error("Error in setAsmTargets:", error);
+    throw error;
   }
 };
 
 /**
- * Submit ASM achievements - FIXED: Include all target fields
+ * Submit ASM achievements - includes existing target fields
+ * @param {Object} achievementData - Achievement data to submit
+ * @param {Object} existingTargets - Optional existing target data
+ * @returns {Object} API response
  */
 export const submitAsmAchievements = async (achievementData, existingTargets = null) => {
   try {
@@ -143,7 +155,6 @@ export const submitAsmAchievements = async (achievementData, existingTargets = n
         calls_achieve: parseFloat(achievementData.calls_achieve) || 0,
         sd_collection_achieve: parseFloat(achievementData.sd_collection_achieve) || 0,
         achieve_flag: 1,
-        target_flag: 1, // Keep target flag as 1
       };
     } else {
       // Fetch existing targets first
@@ -172,7 +183,6 @@ export const submitAsmAchievements = async (achievementData, existingTargets = n
         calls_achieve: parseFloat(achievementData.calls_achieve) || 0,
         sd_collection_achieve: parseFloat(achievementData.sd_collection_achieve) || 0,
         achieve_flag: 1,
-        target_flag: 1, // Keep target flag as 1
       };
     }
 
@@ -193,7 +203,9 @@ export const submitAsmAchievements = async (achievementData, existingTargets = n
 };
 
 /**
- * Update only achievements for existing targets - FIXED
+ * Update only achievements for existing targets
+ * @param {Object} achievementData - Achievement data to update
+ * @returns {Object} API response
  */
 export const updateAchievementsOnly = async (achievementData) => {
   try {
@@ -224,7 +236,6 @@ export const updateAchievementsOnly = async (achievementData) => {
       calls_achieve: parseFloat(achievementData.calls_achieve) || 0,
       sd_collection_achieve: parseFloat(achievementData.sd_collection_achieve) || 0,
       achieve_flag: 1,
-      target_flag: 1, // Keep target flag as 1
     };
 
     console.log("Updating achievements with payload:", payload);
@@ -246,6 +257,9 @@ export const updateAchievementsOnly = async (achievementData) => {
 
 /**
  * Fetch ASM history for a date range
+ * @param {string} startDate - Start date in YYYY-MM-DD format
+ * @param {string} endDate - End date in YYYY-MM-DD format
+ * @returns {Object} History data
  */
 export const fetchAsmHistory = async (startDate, endDate) => {
   try {
@@ -273,6 +287,13 @@ export const fetchAsmHistory = async (startDate, endDate) => {
 
 /**
  * Generate historical data from API response
+ * @param {Object} apiData - API response data
+ * @returns {Array} Processed historical data
+ */
+/**
+ * Generate historical data from API response
+ * @param {Object} apiData - API response data
+ * @returns {Array} Processed historical data
  */
 export const generateHistoricalData = (apiData) => {
   if (!apiData?.data || !Array.isArray(apiData.data)) {
@@ -330,6 +351,8 @@ export const generateHistoricalData = (apiData) => {
 
 /**
  * Transform API data to component structure
+ * @param {Object} data - API data to transform
+ * @returns {Object} Transformed ASM data
  */
 export const transformAsmData = (data) => {
   if (!data) {
@@ -390,6 +413,7 @@ export const transformAsmData = (data) => {
 
 /**
  * Get default ASM data structure
+ * @returns {Object} Default ASM data
  */
 export const getDefaultAsmData = () => {
   return {

@@ -35,6 +35,7 @@ export default function DSRFormContent() {
   const [zmTargetsAvailable, setZmTargetsAvailable] = useState(false);
   const [existingEntry, setExistingEntry] = useState(null);
   const [isEditingAchievements, setIsEditingAchievements] = useState(false);
+  const [zmDataForDate, setZmDataForDate] = useState(null);
 
   // Initialize form data
   function getInitialFormData() {
@@ -65,11 +66,6 @@ export default function DSRFormContent() {
       const data = await fetchAsmTargets();
       if (data) {
         setAsmData(transformAsmData(data));
-
-        // Check ZM targets for today
-        const today = new Date().toISOString().split("T")[0];
-        const todayData = await fetchAsmTargets(today);
-        setZmTargetsAvailable(todayData?.hasTargets || false);
       }
     } catch (err) {
       console.error("Error loading ASM profile:", err);
@@ -130,12 +126,13 @@ export default function DSRFormContent() {
       const { value } = e.target;
       setCurrentFormData((prev) => ({ ...prev, date: value }));
 
+      // Clear ZM data when date changes
+      setZmDataForDate(null);
+      setZmTargetsAvailable(false);
+
       if (value) {
         setIsLoading(true);
         try {
-          const zmData = await fetchAsmTargets(value);
-          setZmTargetsAvailable(zmData?.hasTargets || false);
-
           const existingCheck = await checkExistingTargets(value);
           setExistingEntry(existingCheck);
 
@@ -143,6 +140,7 @@ export default function DSRFormContent() {
             const transformedData = transformAsmData(existingCheck.data);
             const updatedFormData = { ...currentFormData, date: value };
 
+            // Only populate targets and achievements if they exist
             metrics.forEach((metric) => {
               const apiKey = apiMetricsMap[metric.key];
               if (apiKey) {
@@ -172,7 +170,9 @@ export default function DSRFormContent() {
               setIsEditingAchievements(false);
             }
           } else {
+            // No existing data - reset form with empty fields
             resetFormForDate(value);
+            setError(null);
           }
         } catch (err) {
           console.error("Error loading data for date:", err);
@@ -190,6 +190,8 @@ export default function DSRFormContent() {
     setLockedTargets(false);
     setExistingEntry(null);
     setIsEditingAchievements(false);
+    setZmDataForDate(null);
+    setZmTargetsAvailable(false);
 
     const newFormData = getInitialFormData();
     newFormData.date = date;
@@ -270,14 +272,9 @@ export default function DSRFormContent() {
               parseFloat(currentFormData.sd_collection_achieved) || 0,
           };
 
-          // Use updateAchievementsOnly if editing existing targets
-          if (existingEntry?.isTargetOnly) {
-            await updateAchievementsOnly(achievementData);
-          } else {
-            // For new achievement submission, pass existing targets if available
-            const existingTargets = existingEntry?.data;
-            await submitAsmAchievements(achievementData, existingTargets);
-          }
+          // Use submitAsmAchievements with existing targets
+          const existingTargets = existingEntry?.data;
+          await submitAsmAchievements(achievementData, existingTargets);
 
           setSuccessMessage("✅ DSR submitted successfully!");
 
@@ -293,19 +290,34 @@ export default function DSRFormContent() {
           }, 2000);
         }
       } catch (err) {
-        const errorMessage =
-          lockedTargets || isEditingAchievements
-            ? "Failed to submit achievements. Please try again."
-            : "Failed to set targets. Please try again.";
-        setError(errorMessage);
         console.error("Submission error:", err);
+
+        // Enhanced error handling with specific messages
+        const errorMsg = err.response?.data?.message || err.message || "";
+
+        if (
+          errorMsg.toLowerCase().includes("already exists") ||
+          errorMsg.toLowerCase().includes("already set") ||
+          errorMsg.toLowerCase().includes("duplicate")
+        ) {
+          setError(`Targets for ${currentFormData.date} are already available`);
+        } else if (err.response?.status === 400) {
+          // Check if it's a validation error about existing targets
+          setError(`Targets for ${currentFormData.date} are already available`);
+        } else {
+          const defaultErrorMessage =
+            lockedTargets || isEditingAchievements
+              ? "Failed to submit achievements. Please try again."
+              : "Failed to set targets. Please try again.";
+          setError(defaultErrorMessage);
+        }
       } finally {
         setIsLoading(false);
       }
     },
     [lockedTargets, currentFormData, isEditingAchievements, existingEntry]
   );
-
+  
   const updateHistoricalDataWithTargets = () => {
     const newEntry = {
       id: `temp-${Date.now()}`,
@@ -398,11 +410,15 @@ export default function DSRFormContent() {
     setExistingEntry(null);
     setIsEditingAchievements(false);
     setError(null);
+    setZmDataForDate(null);
+    setZmTargetsAvailable(false);
   };
 
   const handleApplyTargets = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
+      // Fetch ZM targets for the specific date in the form
       const data = await fetchAsmTargets(currentFormData.date);
 
       if (data?.hasTargets) {
@@ -417,13 +433,20 @@ export default function DSRFormContent() {
         });
 
         setCurrentFormData(updatedFormData);
-        setSuccessMessage("Targets applied successfully from zonal manager!");
+        // Store ZM data for display in the table
+        setZmDataForDate(data);
+        setZmTargetsAvailable(true);
+        setSuccessMessage(
+          "✅ Targets applied successfully from zonal manager!"
+        );
         setTimeout(() => setSuccessMessage(""), 3000);
       } else {
         setError("No target data available from zonal manager for this date");
+        setZmTargetsAvailable(false);
       }
     } catch (err) {
       setError("Failed to load targets from zonal manager");
+      setZmTargetsAvailable(false);
     } finally {
       setIsLoading(false);
     }
@@ -443,9 +466,6 @@ export default function DSRFormContent() {
     // Check for existing data for today
     setIsLoading(true);
     try {
-      const zmData = await fetchAsmTargets(today);
-      setZmTargetsAvailable(zmData?.hasTargets || false);
-
       const existingCheck = await checkExistingTargets(today);
       setExistingEntry(existingCheck);
 
@@ -455,6 +475,7 @@ export default function DSRFormContent() {
       if (existingCheck.exists && existingCheck.data) {
         const transformedData = transformAsmData(existingCheck.data);
 
+        // Only populate if targets are already locked (exist in database)
         metrics.forEach((metric) => {
           const apiKey = apiMetricsMap[metric.key];
           if (apiKey) {
@@ -478,11 +499,8 @@ export default function DSRFormContent() {
           }
         }
       } else {
-        setError(
-          zmData?.hasTargets
-            ? ""
-            : "No targets found from zonal manager for today"
-        );
+        // No existing data - clear any error
+        setError(null);
       }
 
       setCurrentFormData(initialFormData);
@@ -525,9 +543,8 @@ export default function DSRFormContent() {
         setLockedTargets(true);
         setIsEditingAchievements(true);
         setExistingEntry(existingCheck);
-
-        const zmData = await fetchAsmTargets(date);
-        setZmTargetsAvailable(zmData?.hasTargets || false);
+        setZmDataForDate(null);
+        setZmTargetsAvailable(false);
 
         setError("Please update your achievements for this date");
         setShowDSRModal(true);
@@ -638,10 +655,10 @@ export default function DSRFormContent() {
           />
           <SummaryCard
             label="ZM Targets Status"
-            value={zmTargetsAvailable ? "Available" : "Not Set"}
+            value={zmTargetsAvailable ? "Applied" : "Not Applied"}
             color={zmTargetsAvailable ? "green" : "gray"}
             icon={zmTargetsAvailable ? "✅" : "❌"}
-            subLabel="For today"
+            subLabel="For selected date"
           />
         </div>
       </div>
@@ -727,6 +744,7 @@ export default function DSRFormContent() {
             successMessage={successMessage}
             asmData={asmData}
             zmTargetsAvailable={zmTargetsAvailable}
+            zmDataForDate={zmDataForDate}
             existingEntry={existingEntry}
             handleChange={handleChange}
             handleSubmit={handleSubmit}
