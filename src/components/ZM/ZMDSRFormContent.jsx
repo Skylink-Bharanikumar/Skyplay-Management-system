@@ -4,6 +4,7 @@ import { metrics } from "../../utils/constants";
 import {
   fetchZonalManagerData,
   submitOrUpdateTargetsToASM,
+  // Add this import
 } from "./services/apiServices";
 import { filterDataByDateRange, getQuickSelectDates } from "./utils/helpers";
 import DateRangePicker from "./components/DateRangePicker";
@@ -34,6 +35,7 @@ export default function ZMDSRFormContent() {
   const [selectedASM, setSelectedASM] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [zonalManagerData, setZonalManagerData] = useState(null);
+  const [asmAchievementData, setAsmAchievementData] = useState([]);
   const [error, setError] = useState(null);
   const [showASMModal, setShowASMModal] = useState(false);
   const [showZMProfileModal, setShowZMProfileModal] = useState(false);
@@ -48,27 +50,254 @@ export default function ZMDSRFormContent() {
     }).length;
   }, [currentFormData]);
 
-  // Updated data filtering for new API structure
+  // Debug state changes
+  useEffect(() => {
+    console.log("🔄 startDate changed:", startDate);
+  }, [startDate]);
+
+  useEffect(() => {
+    console.log("🔄 endDate changed:", endDate);
+  }, [endDate]);
+
+  useEffect(() => {
+    console.log("🔄 asmAchievementData changed:", asmAchievementData.length, "records");
+  }, [asmAchievementData]);
+
+  // Load data on component mount
+  useEffect(() => {
+    const loadInitialData = async () => {
+      setIsLoading(true);
+      try {
+        console.log("🚀 Loading initial ZM data...");
+        const data = await fetchZonalManagerData();
+        setZonalManagerData(data);
+        console.log("✅ ZM data loaded successfully");
+        setIsLoading(false);
+      } catch (err) {
+        console.error("❌ Error loading initial data:", err);
+        setError("Failed to load data");
+        setIsLoading(false);
+      }
+    };
+
+    loadInitialData();
+  }, []);
+
+//   // Load ASM achievement data when date range changes
+// useEffect(() => {
+//   console.log("📅 Date range useEffect triggered:", { startDate, endDate });
+  
+//   const loadASMAchievementData = async () => {
+//     // Check if BOTH dates are set
+//     if (startDate && endDate) {
+//       try {
+//         console.log("🔄 Starting ASM achievement data fetch with profile...");
+//         setIsLoading(true);
+        
+//         // Get current date for profile data
+//         const currentDate = new Date().toISOString().split("T")[0];
+        
+//         // Use the enhanced version with retry logic
+//         const achievementData = await fetchASMAchievementDataWithRetry(startDate, endDate, currentDate);
+        
+//         console.log("🎯 ASM achievement data with profile received:", achievementData);
+//         setAsmAchievementData(achievementData);
+//         console.log("✅ ASM achievement data loaded:", achievementData.length, "records");
+        
+//         // Clear any previous errors
+//         setError(null);
+//       } catch (err) {
+//         console.error("❌ Error loading ASM achievement data:", err);
+//         setError("Failed to load achievement data: " + err.message);
+//         setAsmAchievementData([]);
+//       } finally {
+//         setIsLoading(false);
+//       }
+//     } else {
+//       console.log("⏸️ Date range incomplete, clearing achievement data");
+//       setAsmAchievementData([]);
+//     }
+//   };
+
+//   loadASMAchievementData();
+// }, [startDate, endDate]);
+
+//   // Test function to manually trigger the API call
+// const testAchievementAPI = async () => {
+//   console.log("🧪 TEST: Manually triggering achievement API...");
+//   try {
+//     setIsLoading(true);
+//     const currentDate = new Date().toISOString().split("T")[0];
+//     const testData = await fetchASMAchievementDataWithRetry("2025-10-01", "2025-10-10", currentDate);
+//     console.log("🧪 TEST Result:", testData);
+//     setAsmAchievementData(testData);
+//     setSuccessMessage(`Test API call completed! Found ${testData.length} records`);
+    
+//     // Auto-clear success message after 3 seconds
+//     setTimeout(() => {
+//       setSuccessMessage("");
+//     }, 3000);
+//   } catch (error) {
+//     console.error("🧪 TEST Error:", error);
+//     setError("Test API call failed: " + error.message);
+//   } finally {
+//     setIsLoading(false);
+//   }
+// };
+
+// // Enhanced test function for ASM profile API only
+// const testASMProfileAPI = async () => {
+//   console.log("🧪 TEST: Testing ASM Profile API...");
+//   try {
+//     setIsLoading(true);
+//     const currentDate = new Date().toISOString().split("T")[0];
+//     const profileData = await fetchASMProfileDetails(currentDate);
+//     console.log("🧪 ASM Profile TEST Result:", profileData);
+    
+//     if (profileData) {
+//       setSuccessMessage(`ASM Profile API test completed! Found profile for ${profileData.date}`);
+//       // Add to achievement data for display
+//       setAsmAchievementData(prev => {
+//         const filtered = prev.filter(item => item.date !== currentDate);
+//         return [profileData, ...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+//       });
+//     } else {
+//       setSuccessMessage("ASM Profile API test completed but no profile found for today");
+//     }
+    
+//     setTimeout(() => {
+//       setSuccessMessage("");
+//     }, 3000);
+//   } catch (error) {
+//     console.error("🧪 ASM Profile TEST Error:", error);
+//     setError("ASM Profile API test failed: " + error.message);
+//   } finally {
+//     setIsLoading(false);
+//   }
+// };
+
+  // Enhanced data filtering for combined historical and achievement data
   const filteredData = useMemo(() => {
     if (!zonalManagerData) return [];
 
-    let filtered = zonalManagerData.historicalData;
+    let filtered = [...zonalManagerData.historicalData];
 
-    // Filter by ASM
+    console.log("🔄 Starting data filtering:", {
+      historicalRecords: zonalManagerData.historicalData.length,
+      achievementRecords: asmAchievementData.length,
+      selectedASM,
+      startDate,
+      endDate
+    });
+
+    // Merge with ASM achievement data (which now includes profile data)
+    if (asmAchievementData.length > 0) {
+      console.log("🎯 Merging ASM achievement and profile data");
+      
+      // Create a map of achievement data by date for quick lookup
+      const achievementMap = new Map();
+      asmAchievementData.forEach(entry => {
+        achievementMap.set(entry.date, entry);
+      });
+
+      // Update historical data with achievement and profile data
+      filtered = filtered.map(entry => {
+        const achievement = achievementMap.get(entry.date);
+        if (achievement) {
+          console.log("🔗 Merging data for date:", entry.date);
+          return {
+            ...entry,
+            // Update achieved values from ASM data
+            applications_achieved: achievement.applications_achieved,
+            pop_achieved: achievement.pop_achieved,
+            esign_achieved: achievement.esign_achieved,
+            calls_achieved: achievement.calls_achieved,
+            new_live_partners_achieved: achievement.new_live_partners_achieved,
+            activations_achieved: achievement.activations_achieved,
+            sd_collection_achieved: achievement.sd_collection_achieved,
+            new_taluk_achieved: achievement.new_taluk_achieved,
+            // Add ZM target comparison if available
+            zm_applications_target: achievement.zm_applications_target,
+            zm_pop_target: achievement.zm_pop_target,
+            zm_esign_target: achievement.zm_esign_target,
+            zm_calls_target: achievement.zm_calls_target,
+            zm_new_live_partners_target: achievement.zm_new_live_partners_target,
+            zm_activations_target: achievement.zm_activations_target,
+            zm_sd_collection_target: achievement.zm_sd_collection_target,
+            zm_new_taluk_target: achievement.zm_new_taluk_target,
+            // Data source info
+            dataSource: achievement.dataSource || 'historical',
+            hasLiveData: true
+          };
+        }
+        return {
+          ...entry,
+          dataSource: 'historical',
+          hasLiveData: false
+        };
+      });
+
+      // Add any achievement data that doesn't exist in historical data
+      asmAchievementData.forEach(achievement => {
+        const existsInHistorical = filtered.some(entry => entry.date === achievement.date);
+        if (!existsInHistorical) {
+          console.log("➕ Adding new achievement data for date:", achievement.date);
+          filtered.push({
+            id: achievement.id,
+            date: achievement.date,
+            asmId: achievement.asmId || 'unknown',
+            asmAssigned: achievement.asmName || 'ASM',
+            // Targets from achievement data
+            applications_target: achievement.applications_target,
+            pop_target: achievement.pop_target,
+            esign_target: achievement.esign_target,
+            calls_target: achievement.calls_target,
+            new_live_partners_target: achievement.new_live_partners_target,
+            activations_target: achievement.activations_target,
+            sd_collection_target: achievement.sd_collection_target,
+            new_taluk_target: achievement.new_taluk_target,
+            // Achievements from achievement data
+            applications_achieved: achievement.applications_achieved,
+            pop_achieved: achievement.pop_achieved,
+            esign_achieved: achievement.esign_achieved,
+            calls_achieved: achievement.calls_achieved,
+            new_live_partners_achieved: achievement.new_live_partners_achieved,
+            activations_achieved: achievement.activations_achieved,
+            sd_collection_achieved: achievement.sd_collection_achieved,
+            new_taluk_achieved: achievement.new_taluk_achieved,
+            // ZM targets if available
+            zm_applications_target: achievement.zm_applications_target,
+            zm_pop_target: achievement.zm_pop_target,
+            zm_esign_target: achievement.zm_esign_target,
+            zm_calls_target: achievement.zm_calls_target,
+            zm_new_live_partners_target: achievement.zm_new_live_partners_target,
+            zm_activations_target: achievement.zm_activations_target,
+            zm_sd_collection_target: achievement.zm_sd_collection_target,
+            zm_new_taluk_target: achievement.zm_new_taluk_target,
+            // Additional fields
+            month: new Date(achievement.date).toLocaleString("default", { month: "long" }),
+            year: new Date(achievement.date).getFullYear(),
+            remarks: "",
+            dataSource: achievement.dataSource || 'achievement_api',
+            hasLiveData: true
+          });
+        }
+      });
+    }
+
+    // Apply filters
     if (selectedASM) {
       filtered = filtered.filter(
         (entry) => entry.asmId.toString() === selectedASM.toString()
       );
     }
 
-    // Filter by date range - using the actual date field from API
     if (startDate && endDate) {
       filtered = filtered.filter((entry) => {
         const entryDate = new Date(entry.date);
         const start = new Date(startDate);
         const end = new Date(endDate);
 
-        // Set time to beginning and end of day for proper range comparison
         start.setHours(0, 0, 0, 0);
         end.setHours(23, 59, 59, 999);
         entryDate.setHours(0, 0, 0, 0);
@@ -77,27 +306,9 @@ export default function ZMDSRFormContent() {
       });
     }
 
-    // Sort by date descending (newest first)
+    console.log("✅ Final filtered data:", filtered.length, "records");
     return filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
-  }, [zonalManagerData, selectedASM, startDate, endDate]);
-
-  // Load data on component mount
-  useEffect(() => {
-    const loadInitialData = async () => {
-      setIsLoading(true);
-      try {
-        const data = await fetchZonalManagerData();
-        setZonalManagerData(data);
-        setIsLoading(false);
-      } catch (err) {
-        console.error("Error loading initial data:", err);
-        setError("Failed to load data");
-        setIsLoading(false);
-      }
-    };
-
-    loadInitialData();
-  }, []);
+  }, [zonalManagerData, selectedASM, startDate, endDate, asmAchievementData]);
 
   const handleQuickSelect = (option) => {
     const { start, end } = getQuickSelectDates(option);
@@ -195,6 +406,13 @@ export default function ZMDSRFormContent() {
         const updatedData = await fetchZonalManagerData();
         setZonalManagerData(updatedData);
 
+        // Reload ASM achievement data if date range is set
+        if (startDate && endDate) {
+          const currentDate = new Date().toISOString().split("T")[0];
+          const achievementData = await fetchASMAchievementData(startDate, endDate, currentDate);
+          setAsmAchievementData(achievementData);
+        }
+
         // Show success message
         setSuccessMessage("Target assigned successfully!");
 
@@ -222,7 +440,7 @@ export default function ZMDSRFormContent() {
         setIsLoading(false);
       }
     },
-    [currentFormData, zonalManagerData, metrics]
+    [currentFormData, zonalManagerData, metrics, startDate, endDate]
   );
 
   const handleOpenDSRForm = useCallback(() => {
@@ -404,13 +622,6 @@ export default function ZMDSRFormContent() {
             icon="⏰"
             subLabel="Target Achieved time"
           />
-          {/* <SummaryCard
-            label="Metrics Set"
-            value={`${setMetricsCount}/${metrics.length}`}
-            color="red"
-            icon="📊"
-            subLabel="Targets configured"
-          /> */}
         </div>
       </motion.div>
 
@@ -425,7 +636,12 @@ export default function ZMDSRFormContent() {
               Filter History
             </h2>
             <p className="text-gray-600 text-sm">
-              View target assignments by ASM and date range
+              View target assignments and ASM achievements by date range
+              {asmAchievementData.length > 0 && (
+                <span className="text-green-600 font-medium ml-2">
+                  • {asmAchievementData.length} achievement records loaded
+                </span>
+              )}
             </p>
           </div>
 
@@ -496,6 +712,7 @@ export default function ZMDSRFormContent() {
                   onClick={() => {
                     setStartDate("");
                     setEndDate("");
+                    setAsmAchievementData([]);
                   }}
                   className="text-gray-600 hover:text-gray-700 font-medium text-sm px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                 >
@@ -531,18 +748,35 @@ export default function ZMDSRFormContent() {
           </div>
         </div>
 
+        Test API Buttons - Temporary for debugging
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             onClick={() => {
               setSelectedASM("");
               setStartDate("");
               setEndDate("");
+              setAsmAchievementData([]);
               setShowDatePicker(false);
             }}
             className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-4 rounded-lg transition-all text-sm sm:text-base"
           >
             Clear Filters
           </button>
+
+          {/* Test API Buttons */}
+          {/* <button
+            onClick={testAchievementAPI}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-all text-sm"
+          >
+            Test Achievement API
+          </button>
+          
+          <button
+            onClick={testASMProfileAPI}
+            className="bg-orange-600 hover:bg-orange-700 text-white font-medium py-2.5 px-4 rounded-lg transition-all text-sm"
+          >
+            Test Profile API
+          </button> */}
 
           {/* Active Filters Display */}
           {(selectedASM || startDate || endDate) && (
@@ -563,9 +797,26 @@ export default function ZMDSRFormContent() {
                   {startDate} to {endDate}
                 </span>
               )}
+              {asmAchievementData.length > 0 && (
+                <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                  {asmAchievementData.length} achievement records
+                </span>
+              )}
             </div>
           )}
         </div>
+
+        {/* Success/Error Messages */}
+        {successMessage && (
+          <div className="mt-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg">
+            {successMessage}
+          </div>
+        )}
+        {error && (
+          <div className="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+            {error}
+          </div>
+        )}
       </motion.div>
 
       {/* Historical Data Table */}
@@ -573,6 +824,7 @@ export default function ZMDSRFormContent() {
         filteredData={filteredData}
         metrics={metrics}
         itemVariants={itemVariants}
+        showAchievementData={asmAchievementData.length > 0}
       />
 
       {/* Modals */}
@@ -586,7 +838,7 @@ export default function ZMDSRFormContent() {
               setSuccessMessage("");
             }}
             formData={currentFormData}
-            lockedTargets={false} // Remove two-step process
+            lockedTargets={false}
             isLoading={isLoading}
             asmList={zonalManagerData?.asmList || []}
             metrics={metrics}

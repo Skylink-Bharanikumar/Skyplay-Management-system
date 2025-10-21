@@ -25,6 +25,7 @@ import ZmProfile from "../components/ZM/components/Pages/ZMProfile/ZmProfile";
 import DSRFormContent from "../components/ASM/Pages/DSR/DSRFormContent";
 import api from "../api/axios";
 import Activities from "../components/ASM/Pages/ASM Activity/Activities";
+import ZMPatnerAssign from "../components/ZM/components/Pages/ZMPartner/ZMPartnerAssign";
 
 // Helper function to get route based on role
 const getRouteForRole = (role) => {
@@ -188,6 +189,18 @@ export default function DSRApp() {
                 </ProtectedRoute>
               }
             />
+
+            <Route
+              path="/partnerassign"
+              element={
+                <ProtectedRoute allowedRoles={["Zonal Manager", "ZM"]}>
+                  <ZMNavbar activeTab={getActiveTab()}>
+                    <ZMPatnerAssign />
+                  </ZMNavbar>
+                </ProtectedRoute>
+              }
+            />
+
             <Route
               path="/zmprofile"
               element={

@@ -151,7 +151,7 @@ export default function ZMNavbar({ children, activeTab, onOpenDSRModal }) {
     {
       path: "/partnerassign",
       label: "Assign Partner",
-      active: false,
+      active: true,
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
