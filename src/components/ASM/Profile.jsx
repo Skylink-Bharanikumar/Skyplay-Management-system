@@ -29,9 +29,23 @@ export default function Profile() {
         console.log("Demo mode: Using mock user data for role:", role);
 
         // Determine which mock data to use based on role
-        const baseMockData = role === "Zonal Manager" 
-          ? mockUserData.zonalManager 
-          : mockUserData.defaultUser;
+        let baseMockData;
+        switch (role) {
+          case "Zonal Manager":
+            baseMockData = mockUserData.zonalManager;
+            break;
+          case "Technical Manager":
+            baseMockData = mockUserData.technicalManager;
+            break;
+          case "Area Sales Manager":
+            baseMockData = mockUserData.areaSalesManager;
+            break;
+          case "Customer Service Executives":
+            baseMockData = mockUserData.customerServiceExecutive;
+            break;
+          default:
+            baseMockData = mockUserData.defaultUser;
+        }
 
         const demoUser = {
           ...baseMockData,
@@ -70,9 +84,23 @@ export default function Profile() {
         setError(error.message || "Failed to fetch user data");
 
         // Fallback to demo data with localStorage values
-        const baseMockData = role === "Zonal Manager" 
-          ? mockUserData.zonalManager 
-          : mockUserData.defaultUser;
+        let baseMockData;
+        switch (role) {
+          case "Zonal Manager":
+            baseMockData = mockUserData.zonalManager;
+            break;
+          case "Technical Manager":
+            baseMockData = mockUserData.technicalManager;
+            break;
+          case "Area Sales Manager":
+            baseMockData = mockUserData.areaSalesManager;
+            break;
+          case "Customer Service Executives":
+            baseMockData = mockUserData.customerServiceExecutive;
+            break;
+          default:
+            baseMockData = mockUserData.defaultUser;
+        }
 
         const fallbackUser = {
           ...baseMockData,
@@ -94,9 +122,23 @@ export default function Profile() {
       setError("No email provided");
 
       // Use demo data when no email is provided
-      const baseMockData = role === "Zonal Manager" 
-        ? mockUserData.zonalManager 
-        : mockUserData.defaultUser;
+      let baseMockData;
+      switch (role) {
+        case "Zonal Manager":
+          baseMockData = mockUserData.zonalManager;
+          break;
+        case "Technical Manager":
+          baseMockData = mockUserData.technicalManager;
+          break;
+        case "Area Sales Manager":
+          baseMockData = mockUserData.areaSalesManager;
+          break;
+        case "Customer Service Executives":
+          baseMockData = mockUserData.customerServiceExecutive;
+          break;
+        default:
+          baseMockData = mockUserData.defaultUser;
+      }
 
       const fallbackUser = {
         ...baseMockData,
@@ -107,6 +149,38 @@ export default function Profile() {
       setUser(fallbackUser);
     }
   }, [email, axiosapi, role]);
+
+  // Get gradient colors based on role
+  const getRoleGradient = () => {
+    switch (role) {
+      case "Zonal Manager":
+        return "from-purple-50 to-purple-75";
+      case "Technical Manager":
+        return "from-blue-50 to-blue-75";
+      case "Area Sales Manager":
+        return "from-green-50 to-green-75";
+      case "Customer Service Executives":
+        return "from-orange-50 to-orange-75";
+      default:
+        return "from-gray-50 to-gray-75";
+    }
+  };
+
+  // Get role badge color
+  const getRoleBadgeColor = () => {
+    switch (role) {
+      case "Zonal Manager":
+        return "bg-purple-50 text-purple-600 border-purple-100";
+      case "Technical Manager":
+        return "bg-blue-50 text-blue-600 border-blue-100";
+      case "Area Sales Manager":
+        return "bg-green-50 text-green-600 border-green-100";
+      case "Customer Service Executives":
+        return "bg-orange-50 text-orange-600 border-orange-100";
+      default:
+        return "bg-gray-50 text-gray-600 border-gray-100";
+    }
+  };
 
   // Loading state
   if (loading) {
@@ -214,9 +288,9 @@ export default function Profile() {
               <span className="text-xs bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100">
                 Demo Mode
               </span>
-              {role === "Zonal Manager" && (
-                <span className="text-xs bg-purple-50 text-purple-600 px-2.5 py-1 rounded-full border border-purple-100">
-                  Zonal Manager
+              {role && (
+                <span className={`text-xs px-2.5 py-1 rounded-full border ${getRoleBadgeColor()}`}>
+                  {role}
                 </span>
               )}
               {error && (
@@ -239,7 +313,7 @@ export default function Profile() {
               transition={{ duration: 0.6 }}
               whileHover={{ y: -2 }}
             >
-              <div className={`bg-gradient-to-r ${role === "Zonal Manager" ? "from-purple-50 to-purple-75" : "from-gray-50 to-gray-75"} h-20 relative border-b border-gray-100`}>
+              <div className={`bg-gradient-to-r ${getRoleGradient()} h-20 relative border-b border-gray-100`}>
                 <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2">
                   <motion.div
                     className="relative"
@@ -463,6 +537,35 @@ export default function Profile() {
               ]}
               delay={0.3}
             />
+
+            {/* Technical Manager Specific Fields */}
+            {role === "Technical Manager" && user.technicalSkills && (
+              <InfoSection
+                title="Technical Expertise"
+                icon="🔧"
+                fields={[
+                  { 
+                    label: "Technical Skills", 
+                    value: user.technicalSkills?.join(", "), 
+                    span: 2 
+                  },
+                  { 
+                    label: "Certifications", 
+                    value: user.certifications?.join(", "), 
+                    span: 2 
+                  },
+                  { 
+                    label: "Specialization", 
+                    value: user.specialization 
+                  },
+                  { 
+                    label: "Experience", 
+                    value: user.experience 
+                  },
+                ]}
+                delay={0.4}
+              />
+            )}
           </div>
         </div>
       </div>

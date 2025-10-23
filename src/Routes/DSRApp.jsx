@@ -18,6 +18,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import Unauthorized from "./Unauthorized";
 
 import ZMNavbar from "../components/ZM/components/Pages/ZMNavbar/ZMNavbar";
+
 import ZMDSRFormContent from "../components/ZM/ZMDSRFormContent";
 
 import ZonalActivity from "../components/ZM/components/Pages/ZMActivity/Zonalactivity";
@@ -26,6 +27,16 @@ import DSRFormContent from "../components/ASM/Pages/DSR/DSRFormContent";
 import api from "../api/axios";
 import Activities from "../components/ASM/Pages/ASM Activity/Activities";
 import ZMPatnerAssign from "../components/ZM/components/Pages/ZMPartner/ZMPartnerAssign";
+import ZMReports from "../components/ZM/components/Pages/ZMReports/ZonalReport";
+
+// Import TM components
+// import TMActivity from "../components/TM/components/Pages/TMActivity/TMActivity";
+// import TMReports from "../components/TM/components/Pages/TMReports/TMReports";
+// import TMProfile from "../components/TM/components/Pages/TMProfile/TMProfile";
+// import TMAssignTarget from "../components/TM/components/Pages/TMAssignTarget/TMAssignTarget";
+import TMNavbar from "../components/TM/TMNavbar/TMNavbar";
+import TMDSRFormContent from "../components/TM/TMAssignTarget/TMTarget";
+import TMProfile from "../components/TM/TMProfile/TMProfile";
 
 // Helper function to get route based on role
 const getRouteForRole = (role) => {
@@ -53,7 +64,15 @@ export default function DSRApp() {
   const hideForDashboards = [
     "/zmdashboard",
     "/zmdsr",
+    "/partnerassign",
+    "/zmactivity",
+    "/zmreports",
+    "/zmprofile",
     "/tmdashboard",
+    "/tmassigntarget",
+    "/tmactivity",
+    "/tmreport",
+    "/tmprofile",
     "/csedashboard",
     "/unauthorized",
     "/login",
@@ -61,6 +80,9 @@ export default function DSRApp() {
 
   // Determine if we're on a ZM route
   const isZMRoute = location.pathname.startsWith("/zm");
+
+  // Determine if we're on a TM route
+  const isTMRoute = location.pathname.startsWith("/tm");
 
   // Determine if we're on an ASM route
   const isASMRoute = [
@@ -79,11 +101,22 @@ export default function DSRApp() {
   // Get active tab for navbar
   const getActiveTab = () => {
     const path = location.pathname;
+    // ZM routes
     if (path.startsWith("/zmdashboard")) return "zmdashboard";
     if (path.startsWith("/zmdsr")) return "zmdsr";
     if (path.startsWith("/partnerassign")) return "partnerassign";
     if (path.startsWith("/zmactivity")) return "zmactivity";
+    if (path.startsWith("/zmreports")) return "zmreports";
     if (path.startsWith("/zmprofile")) return "zmprofile";
+    
+    // TM routes
+    if (path.startsWith("/tmdashboard")) return "tmdashboard";
+    if (path.startsWith("/tmassigntarget")) return "tmassigntarget";
+    if (path.startsWith("/tmactivity")) return "tmactivity";
+    if (path.startsWith("/tmreport")) return "tmreport";
+    if (path.startsWith("/tmprofile")) return "tmprofile";
+    
+    // ASM routes
     if (path.startsWith("/dashboard")) return "dashboard";
     if (path.startsWith("/dsr")) return "dsr";
     if (path.startsWith("/partners")) return "partners";
@@ -189,7 +222,6 @@ export default function DSRApp() {
                 </ProtectedRoute>
               }
             />
-
             <Route
               path="/partnerassign"
               element={
@@ -200,7 +232,16 @@ export default function DSRApp() {
                 </ProtectedRoute>
               }
             />
-
+            <Route
+              path="/zmreports"
+              element={
+                <ProtectedRoute allowedRoles={["Zonal Manager", "ZM"]}>
+                  <ZMNavbar activeTab={getActiveTab()}>
+                    <ZMReports />
+                  </ZMNavbar>
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/zmprofile"
               element={
@@ -212,15 +253,60 @@ export default function DSRApp() {
               }
             />
 
-            {/* Technical Manager */}
+            {/* Technical Manager Routes */}
             <Route
               path="/tmdashboard"
               element={
                 <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
-                  <TMDashboard />
+                  <TMNavbar activeTab={getActiveTab()}>
+                    <TMDashboard />
+                    </TMNavbar>
+                  
                 </ProtectedRoute>
               }
             />
+             <Route
+              path="/tmassigntarget"
+              element={
+                <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
+                  <TMNavbar activeTab={getActiveTab()}>
+                    <TMDSRFormContent/>
+                  </TMNavbar>
+                </ProtectedRoute>
+              }
+            />
+
+               <Route
+              path="/tmprofile"
+              element={
+                <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
+                  <TMNavbar activeTab={getActiveTab()}>
+                    <TMProfile />
+                  </TMNavbar>
+                </ProtectedRoute>
+              }
+            />
+            {/* <Route
+              path="/tmactivity"
+              element={
+                <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
+                  <TMNavbar activeTab={getActiveTab()}>
+                    <TMActivity />
+                  </TMNavbar>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tmreport"
+              element={
+                <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
+                  <TMNavbar activeTab={getActiveTab()}>
+                    <TMReports />
+                  </TMNavbar>
+                </ProtectedRoute>
+              }
+            />
+           */}
 
             {/* CSE */}
             <Route
