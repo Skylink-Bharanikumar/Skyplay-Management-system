@@ -1,4 +1,4 @@
-// DailyActivities.js
+// DailyActivities.js - Enhanced Professional Version
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { activityApi } from "./activityApi";
@@ -335,51 +335,58 @@ function KPIDashboard({ tasks, allTasks }) {
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.2 }}
-      className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+      className="grid grid-cols-2 lg:grid-cols-4 gap-6"
     >
       <KPIStat
         icon="📊"
         value={stats.total}
         label="Total Tasks"
+        color="from-blue-500 to-cyan-500"
       />
       <KPIStat
         icon="⏳"
         value={stats.pending}
         label="Pending"
+        color="from-amber-500 to-orange-500"
       />
       <KPIStat
         icon="✅"
         value={`${stats.completionRate}%`}
         label="Completion"
+        color="from-emerald-500 to-green-500"
       />
       <KPIStat
         icon="🔥"
         value={stats.streak}
         label="Day Streak"
+        color="from-red-500 to-rose-500"
       />
     </motion.div>
   );
 }
 
 // KPI Stat Component
-function KPIStat({ icon, value, label }) {
+function KPIStat({ icon, value, label, color }) {
   return (
     <motion.div
       whileHover={{ scale: 1.05, y: -2 }}
-      className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 relative overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, #FFFFFF 0%, #F5F5F7 100%)'
-      }}
+      className="bg-white rounded-2xl p-6 border border-gray-100 shadow-soft hover:shadow-soft-hover transition-all duration-300 relative overflow-hidden group"
     >
-      {/* Red accent */}
-      <div className="absolute top-0 right-0 w-16 h-16 bg-red-50 rounded-bl-full" />
+      {/* Gradient accent */}
+      <div className={`absolute top-0 right-0 w-20 h-20 bg-gradient-to-br ${color} rounded-bl-full opacity-10 group-hover:opacity-20 transition-opacity duration-300`} />
+      
       <div className="relative z-10">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-2xl font-bold text-gray-900">{value}</div>
+            <div className="text-2xl font-bold text-gray-900 mb-1">{value}</div>
             <div className="text-gray-600 text-sm font-medium">{label}</div>
           </div>
-          <div className="text-2xl">{icon}</div>
+          <motion.div 
+            className="text-2xl"
+            whileHover={{ scale: 1.1, rotate: 5 }}
+          >
+            {icon}
+          </motion.div>
         </div>
       </div>
     </motion.div>
@@ -393,13 +400,10 @@ function FilterSortBar({ filters, sortBy, onFilterChange, onSortChange, uniqueCa
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 0.3 }}
-      className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm"
-      style={{
-        background: 'linear-gradient(135deg, #FFFFFF 0%, #F5F5F7 100%)'
-      }}
+      className="bg-white rounded-2xl border border-gray-100 p-6 shadow-soft"
     >
-      <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
-        <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between">
+        <div className="flex flex-wrap gap-4">
           {/* Status Filter */}
           <FilterSelect
             label="Status"
@@ -442,17 +446,18 @@ function FilterSortBar({ filters, sortBy, onFilterChange, onSortChange, uniqueCa
         </div>
 
         {/* Sort */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <span className="text-gray-500 text-sm font-medium">Sort by:</span>
-          <select
+          <motion.select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
-            className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+            whileHover={{ scale: 1.02 }}
+            className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition-all duration-200 shadow-soft"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
             <option value="priority">Priority</option>
-          </select>
+          </motion.select>
         </div>
       </div>
     </motion.div>
@@ -462,19 +467,20 @@ function FilterSortBar({ filters, sortBy, onFilterChange, onSortChange, uniqueCa
 // Filter Select Component
 function FilterSelect({ label, value, onChange, options }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-3">
       <span className="text-gray-500 text-sm font-medium hidden sm:block">{label}:</span>
-      <select
+      <motion.select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent min-w-[140px]"
+        whileHover={{ scale: 1.02 }}
+        className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition-all duration-200 shadow-soft min-w-[160px]"
       >
         {options.map(option => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </motion.select>
     </div>
   );
 }
@@ -490,38 +496,45 @@ function Header({
   totalTasksCount,
 }) {
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-3">
-          <motion.h2
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
+          <motion.div
             initial={{ x: -10, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ delay: 0.1 }}
-            className="text-2xl sm:text-3xl font-semibold text-gray-900"
+            className="flex items-center gap-4"
           >
-            Daily Tasks
-          </motion.h2>
+            <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-rose-600 rounded-2xl flex items-center justify-center shadow-soft">
+              <span className="text-white text-xl">📋</span>
+            </div>
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 tracking-tight">
+                Daily Tasks
+              </h2>
+              {tasksCount > 0 && (
+                <motion.span
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                  className="inline-flex items-center px-3 py-1.5 rounded-xl text-sm font-medium bg-gray-100 text-gray-700 border border-gray-200 mt-1"
+                >
+                  {tasksCount} of {totalTasksCount} task{tasksCount !== 1 ? "s" : ""}
+                </motion.span>
+              )}
+            </div>
+          </motion.div>
           {newTasksCount > 0 && <NewTasksBadge count={newTasksCount} />}
         </div>
-        {tasksCount > 0 && (
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200"
-          >
-            {tasksCount} of {totalTasksCount} task{tasksCount !== 1 ? "s" : ""}
-          </motion.span>
-        )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         {showClear && (
           <motion.button
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={onClearDateRange}
-            className="p-2 text-gray-500 hover:text-gray-700 transition-colors rounded-lg hover:bg-gray-100"
+            className="w-10 h-10 text-gray-500 hover:text-gray-700 transition-colors rounded-xl hover:bg-gray-100 flex items-center justify-center border border-gray-200 shadow-soft"
             title="Clear date range"
           >
             <svg
@@ -552,28 +565,27 @@ function Header({
 function DateRangeButton({ display, onClick }) {
   return (
     <motion.button
-      whileHover={{ scale: 1.02 }}
+      whileHover={{ scale: 1.02, y: -1 }}
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className="bg-white border border-gray-200 rounded-xl shadow-sm px-4 py-3 hover:shadow-md transition-all duration-200 flex items-center gap-3 min-w-[200px] justify-between group"
-      style={{
-        background: 'linear-gradient(135deg, #FFFFFF 0%, #F5F5F7 100%)'
-      }}
+      className="bg-white border border-gray-200 rounded-2xl shadow-soft px-5 py-3.5 hover:shadow-soft-hover transition-all duration-200 flex items-center gap-3 min-w-[220px] justify-between group"
     >
-      <div className="flex items-center gap-2">
-        <svg
-          className="w-4 h-4 text-gray-500 group-hover:text-red-600 transition-colors"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-          />
-        </svg>
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 bg-gradient-to-br from-red-500 to-rose-600 rounded-xl flex items-center justify-center shadow-soft">
+          <svg
+            className="w-4 h-4 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+        </div>
         <span className="text-gray-700 text-sm font-medium group-hover:text-gray-900 transition-colors">
           {display}
         </span>
@@ -603,9 +615,9 @@ function NewTasksBadge({ count }) {
       animate={{ scale: 1 }}
       className="relative"
     >
-      <span className="flex h-6 w-6">
+      <span className="flex h-7 w-7">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-        <span className="relative inline-flex rounded-full h-6 w-6 bg-red-600 text-white text-xs font-bold items-center justify-center">
+        <span className="relative inline-flex rounded-full h-7 w-7 bg-gradient-to-br from-red-500 to-rose-600 text-white text-xs font-bold items-center justify-center shadow-soft border border-red-600">
           {count}
         </span>
       </span>
@@ -654,8 +666,8 @@ function TaskItem({ task, index, onMarkAsRead, onUpdateStatus, onViewDetails }) 
   const getStatusBorder = () => {
     switch (task.status) {
       case 'pending': return 'border-l-4 border-l-red-600';
-      case 'in_progress': return 'border-l-4 border-l-red-500';
-      case 'completed': return 'border-l-4 border-l-red-400';
+      case 'in_progress': return 'border-l-4 border-l-orange-500';
+      case 'completed': return 'border-l-4 border-l-emerald-500';
       case 'cancelled': return 'border-l-4 border-l-gray-400';
       default: return 'border-l-4 border-l-gray-300';
     }
@@ -668,17 +680,14 @@ function TaskItem({ task, index, onMarkAsRead, onUpdateStatus, onViewDetails }) 
       exit={{ opacity: 0, height: 0 }}
       transition={{ delay: index * 0.1 }}
       whileHover={{ y: -2 }}
-      className={`bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 p-6 relative group overflow-hidden ${getStatusBorder()}`}
-      style={{
-        background: 'linear-gradient(135deg, #FFFFFF 0%, #F5F5F7 100%)'
-      }}
+      className={`bg-white rounded-2xl border border-gray-100 shadow-soft hover:shadow-soft-hover transition-all duration-300 p-6 relative group overflow-hidden ${getStatusBorder()}`}
     >
-      {/* Red accent */}
-      <div className="absolute top-0 right-0 w-24 h-24 bg-red-50 rounded-bl-full" />
+      {/* Gradient accent */}
+      <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-br from-red-50 to-rose-50 rounded-bl-full opacity-50 group-hover:opacity-70 transition-opacity duration-300" />
       
       {isNew && <NewTaskIndicator />}
 
-      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 relative z-10">
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 relative z-10">
         <TaskContent task={task} />
         <TaskActions 
           task={task} 
@@ -712,15 +721,21 @@ function TaskContent({ task }) {
 
   return (
     <div className="flex-1">
-      <div className="flex flex-wrap items-center gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{getCategoryIcon(task.category_name)}</span>
-          <h3 className="text-lg font-semibold text-gray-900 group-hover:text-gray-800 transition-colors">
-            {task.title}
-          </h3>
+      <div className="flex flex-wrap items-center gap-4 mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center shadow-soft">
+            <span className="text-lg">{getCategoryIcon(task.category_name)}</span>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 group-hover:text-gray-800 transition-colors">
+              {task.title}
+            </h3>
+            <div className="flex items-center gap-2 mt-1">
+              <StatusBadge status={task.status} />
+              {isNewTask(task) && <NewLabel />}
+            </div>
+          </div>
         </div>
-        <StatusBadge status={task.status} />
-        {isNewTask(task) && <NewLabel />}
       </div>
 
       <p className="text-gray-600 mb-4 leading-relaxed line-clamp-2">{task.details}</p>
@@ -741,7 +756,7 @@ function TaskActions({
   onViewDetails 
 }) {
   return (
-    <div className="flex flex-col gap-3 lg:items-end">
+    <div className="flex flex-col gap-4 lg:items-end">
       {/* Status Dropdown */}
       <div className="flex flex-col gap-2">
         <label className="text-xs text-gray-500 font-medium">Update Status:</label>
@@ -752,12 +767,12 @@ function TaskActions({
         />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={onViewDetails}
-          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm hover:shadow-md border border-red-600 flex items-center gap-2"
+          className="bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 shadow-soft hover:shadow-soft-hover border border-red-600 flex items-center gap-2"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -772,7 +787,7 @@ function TaskActions({
             whileTap={{ scale: isMarking ? 1 : 0.95 }}
             onClick={onMarkAsRead}
             disabled={isMarking}
-            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm hover:shadow-md border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
+            className="bg-white hover:bg-gray-50 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 shadow-soft hover:shadow-soft-hover border border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
           >
             <AnimatePresence mode="wait">
               {isMarking ? (
@@ -817,7 +832,7 @@ function StatusDropdown({ currentStatus, onStatusChange, disabled }) {
   const statusOptions = [
     { value: "pending", label: "⏳ Pending", color: "text-red-600" },
     { value: "in_progress", label: "🔄 In Progress", color: "text-orange-500" },
-    { value: "completed", label: "✅ Completed", color: "text-green-600" },
+    { value: "completed", label: "✅ Completed", color: "text-emerald-600" },
     { value: "cancelled", label: "❌ Cancelled", color: "text-gray-600" }
   ];
 
@@ -825,19 +840,20 @@ function StatusDropdown({ currentStatus, onStatusChange, disabled }) {
 
   return (
     <div className="relative">
-      <select
+      <motion.select
         value={currentStatus}
         onChange={(e) => onStatusChange(e.target.value)}
         disabled={disabled}
-        className={`bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent pr-8 appearance-none ${currentOption?.color} ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+        whileHover={{ scale: disabled ? 1 : 1.02 }}
+        className={`bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 pr-10 appearance-none transition-all duration-200 shadow-soft ${currentOption?.color} ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
       >
         {statusOptions.map(option => (
           <option key={option.value} value={option.value} className={option.color}>
             {option.label}
           </option>
         ))}
-      </select>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+      </motion.select>
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-700">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
@@ -855,7 +871,6 @@ function StatusDropdown({ currentStatus, onStatusChange, disabled }) {
   );
 }
 
-// TaskDetailsModal Component
 // TaskDetailsModal Component
 function TaskDetailsModal({ task, onClose, onUpdateStatus }) {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
@@ -903,51 +918,61 @@ function TaskDetailsModal({ task, onClose, onUpdateStatus }) {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        transition={{ type: "spring", damping: 25 }}
+        transition={{ type: "spring", damping: 25, stiffness: 300 }}
         className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl border border-gray-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-red-600 to-red-700 p-6 text-white">
+        <div className="bg-gradient-to-r from-red-600 to-rose-700 p-8 text-white">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">{getCategoryIcon(task.category_name)}</span>
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
+                <span className="text-2xl">{getCategoryIcon(task.category_name)}</span>
+              </div>
               <div>
-                <h2 className="text-2xl font-bold">{task.title}</h2>
-                <div className="flex items-center gap-2 mt-1">
+                <h2 className="text-2xl font-bold tracking-tight">{task.title}</h2>
+                <div className="flex items-center gap-3 mt-2">
                   <StatusBadge status={task.status} />
                   {isNewTask(task) && <NewLabel />}
                 </div>
               </div>
             </div>
-            <button
+            <motion.button
               onClick={onClose}
-              className="p-2 hover:bg-red-500 rounded-lg transition-colors"
+              whileHover={{ scale: 1.1, rotate: 90 }}
+              whileTap={{ scale: 0.9 }}
+              className="w-10 h-10 hover:bg-white/20 rounded-xl flex items-center justify-center transition-colors border border-white/20"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </motion.button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="p-8 overflow-y-auto max-h-[calc(90vh-200px)]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Main Content */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="lg:col-span-2 space-y-8">
               {/* Task Description */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Task Description</h3>
-                <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  Task Description
+                </h3>
+                <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200 shadow-soft">
                   <p className="text-gray-700 leading-relaxed">{task.details}</p>
                 </div>
               </div>
 
               {/* Status Update */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Update Status</h3>
-                <div className="flex items-center gap-3">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  Update Status
+                </h3>
+                <div className="flex items-center gap-4">
                   <StatusDropdown 
                     currentStatus={task.status} 
                     onStatusChange={handleStatusChange}
@@ -961,7 +986,10 @@ function TaskDetailsModal({ task, onClose, onUpdateStatus }) {
 
               {/* Comments Section */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Comments & Updates</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  Comments & Updates
+                </h3>
                 <TaskComments task={task} />
               </div>
             </div>
@@ -969,9 +997,12 @@ function TaskDetailsModal({ task, onClose, onUpdateStatus }) {
             {/* Sidebar - Task Metadata */}
             <div className="space-y-6">
               {/* Task Information */}
-              <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3">Task Information</h3>
-                <div className="space-y-3">
+              <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200 shadow-soft">
+                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  Task Information
+                </h3>
+                <div className="space-y-4">
                   <InfoItem label="Category" value={task.category_name} icon="📁" />
                   <InfoItem label="Start Date" value={formatDate(task.start_date)} icon="📅" />
                   <InfoItem label="End Date" value={formatDate(task.end_date)} icon="⏰" />
@@ -983,9 +1014,12 @@ function TaskDetailsModal({ task, onClose, onUpdateStatus }) {
               </div>
 
               {/* Assignment Information */}
-              <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3">Assignment</h3>
-                <div className="space-y-3">
+              <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200 shadow-soft">
+                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  Assignment
+                </h3>
+                <div className="space-y-4">
                   <UserInfoItem 
                     label="Assigned By" 
                     name={task.asm_full_name} 
@@ -1000,18 +1034,33 @@ function TaskDetailsModal({ task, onClose, onUpdateStatus }) {
               </div>
 
               {/* Quick Actions */}
-              <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3">Quick Actions</h3>
-                <div className="space-y-2">
-                  <button className="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+              <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200 shadow-soft">
+                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                  Quick Actions
+                </h3>
+                <div className="space-y-3">
+                  <motion.button 
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 shadow-soft hover:shadow-soft-hover"
+                  >
                     Add Comment
-                  </button>
-                  <button className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+                  </motion.button>
+                  <motion.button 
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-white hover:bg-gray-50 text-gray-700 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 shadow-soft hover:shadow-soft-hover border border-gray-200"
+                  >
                     Attach File
-                  </button>
-                  <button className="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+                  </motion.button>
+                  <motion.button 
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="w-full bg-white hover:bg-gray-50 text-gray-700 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 shadow-soft hover:shadow-soft-hover border border-gray-200"
+                  >
                     Share Task
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </div>
@@ -1022,14 +1071,12 @@ function TaskDetailsModal({ task, onClose, onUpdateStatus }) {
   );
 }
 
-
-
 // InfoItem Component for Modal
 function InfoItem({ label, value, icon }) {
   return (
     <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <span>{icon}</span>
+      <div className="flex items-center gap-3">
+        <span className="text-lg">{icon}</span>
         <span className="text-sm text-gray-600">{label}:</span>
       </div>
       <span className="text-sm font-medium text-gray-900">{value || 'N/A'}</span>
@@ -1041,11 +1088,13 @@ function InfoItem({ label, value, icon }) {
 function UserInfoItem({ label, name, role }) {
   return (
     <div>
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex items-center justify-between mb-2">
         <span className="text-sm text-gray-600">{label}:</span>
-        <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">{role}</span>
+        <span className="text-xs bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-2 py-1 rounded-full font-medium">
+          {role}
+        </span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <UserAvatar name={name} />
         <span className="text-sm font-medium text-gray-900">{name || 'N/A'}</span>
       </div>
@@ -1063,7 +1112,7 @@ function UserAvatar({ name }) {
       className="relative group"
       title={name ? `Assigned by ${name}` : 'Unknown'}
     >
-      <div className="w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+      <div className="w-8 h-8 bg-gradient-to-br from-red-500 to-rose-600 rounded-xl flex items-center justify-center text-white text-xs font-bold shadow-soft border border-red-600">
         {initials}
       </div>
     </motion.div>
@@ -1079,13 +1128,18 @@ function TaskComments({ task }) {
   ];
 
   return (
-    <div className="space-y-3">
-      <div className="space-y-2">
+    <div className="space-y-4">
+      <div className="space-y-3">
         {mockComments.map(comment => (
-          <div key={comment.id} className="flex gap-3 p-3 bg-white rounded-lg border border-gray-100">
+          <motion.div 
+            key={comment.id} 
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex gap-4 p-4 bg-white rounded-2xl border border-gray-200 shadow-soft"
+          >
             <UserAvatar name={comment.user} />
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
+              <div className="flex items-center gap-3 mb-2">
                 <span className="font-medium text-gray-900">{comment.user}</span>
                 <span className="text-gray-400 text-xs">
                   {comment.timestamp.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
@@ -1093,18 +1147,23 @@ function TaskComments({ task }) {
               </div>
               <p className="text-gray-600 text-sm">{comment.comment}</p>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
-      <div className="flex gap-2">
-        <input
+      <div className="flex gap-3">
+        <motion.input
           type="text"
           placeholder="Add a comment..."
-          className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+          whileFocus={{ scale: 1.02 }}
+          className="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition-all duration-200 shadow-soft"
         />
-        <button className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white px-5 py-3 rounded-xl text-sm font-medium transition-all duration-200 shadow-soft hover:shadow-soft-hover"
+        >
           Post
-        </button>
+        </motion.button>
       </div>
     </div>
   );
@@ -1122,8 +1181,8 @@ function TaskMeta({ task }) {
       </div>
 
       {task.category_name && (
-        <div className="mt-3">
-          <span className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-medium border border-gray-200">
+        <div className="mt-4">
+          <span className="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-xl text-xs font-medium border border-gray-200 shadow-soft">
             Category: {task.category_name}
           </span>
         </div>
@@ -1135,7 +1194,7 @@ function TaskMeta({ task }) {
 // MetaItem Component
 function MetaItem({ label, value }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-3">
       <span className="text-gray-500 text-xs font-medium">{label}:</span>
       <span className="font-medium text-gray-700 text-sm">{value}</span>
     </div>
@@ -1151,7 +1210,7 @@ function StatusBadge({ status }) {
       label: "Pending",
     },
     completed: {
-      color: "bg-green-50 text-green-800 border-green-200",
+      color: "bg-emerald-50 text-emerald-800 border-emerald-200",
       icon: "✅",
       label: "Completed",
     },
@@ -1175,11 +1234,12 @@ function StatusBadge({ status }) {
   const config = statusConfig[status] || statusConfig.read;
 
   return (
-    <span
-      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border ${config.color}`}
+    <motion.span
+      whileHover={{ scale: 1.05 }}
+      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium border shadow-soft ${config.color}`}
     >
       {config.icon} {config.label}
-    </span>
+    </motion.span>
   );
 }
 
@@ -1191,9 +1251,9 @@ function NewTaskIndicator() {
       animate={{ scale: 1 }}
       className="absolute -top-2 -right-2"
     >
-      <span className="flex h-4 w-4">
+      <span className="flex h-5 w-5">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-        <span className="relative inline-flex rounded-full h-4 w-4 bg-red-600"></span>
+        <span className="relative inline-flex rounded-full h-5 w-5 bg-gradient-to-br from-red-500 to-rose-600 shadow-soft border border-red-600"></span>
       </span>
     </motion.div>
   );
@@ -1205,7 +1265,7 @@ function NewLabel() {
     <motion.span
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
-      className="bg-red-600 text-white px-2 py-1 rounded-lg text-xs font-medium shadow-sm border border-red-700"
+      className="bg-gradient-to-br from-red-500 to-rose-600 text-white px-3 py-1 rounded-xl text-xs font-medium shadow-soft border border-red-600"
     >
       NEW
     </motion.span>
@@ -1230,17 +1290,14 @@ function TasksSummary({ tasks }) {
       initial={{ y: 20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.5 }}
-      className="bg-white rounded-2xl p-6 border border-gray-100 shadow-lg relative overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, #FFFFFF 0%, #F5F5F7 100%)'
-      }}
+      className="bg-white rounded-2xl p-8 border border-gray-100 shadow-soft relative overflow-hidden"
     >
-      {/* Red accent */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-red-50 rounded-bl-full" />
+      {/* Gradient accent */}
+      <div className="absolute top-0 right-0 w-36 h-36 bg-gradient-to-br from-red-50 to-rose-50 rounded-bl-full" />
       
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
         <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Tasks Summary</h3>
+          <h3 className="text-xl font-semibold text-gray-900 mb-3">Tasks Summary</h3>
           <p className="text-gray-600 text-sm">
             {completionRate}% completed • {stats.pending} pending • {stats.cancelled} cancelled
           </p>
@@ -1255,12 +1312,12 @@ function TasksSummary({ tasks }) {
 
       {/* Progress Bar */}
       {stats.total > 0 && (
-        <div className="w-full bg-gray-200 rounded-full h-2 mt-4 relative z-10">
+        <div className="w-full bg-gray-200 rounded-full h-2.5 mt-6 relative z-10 overflow-hidden">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${completionRate}%` }}
-            transition={{ duration: 1, delay: 0.6 }}
-            className="h-full bg-red-600 rounded-full shadow-sm"
+            transition={{ duration: 1, delay: 0.6, ease: "easeOut" }}
+            className="h-full bg-gradient-to-r from-red-500 to-rose-600 rounded-full shadow-sm"
           />
         </div>
       )}
@@ -1271,10 +1328,13 @@ function TasksSummary({ tasks }) {
 // StatBox Component
 function StatBox({ value, label }) {
   return (
-    <div className="text-center p-3 bg-white rounded-lg border border-gray-200 shadow-sm">
-      <div className="text-xl font-bold text-gray-900">{value}</div>
+    <motion.div
+      whileHover={{ scale: 1.05, y: -2 }}
+      className="text-center p-4 bg-white rounded-2xl border border-gray-200 shadow-soft hover:shadow-soft-hover transition-all duration-300"
+    >
+      <div className="text-xl font-bold text-gray-900 mb-1">{value}</div>
       <div className="text-gray-600 text-xs font-medium">{label}</div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -1284,14 +1344,21 @@ function LoadingSpinner() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col justify-center items-center py-16 space-y-4"
+      className="flex flex-col justify-center items-center py-20 space-y-6"
     >
       <motion.div
         animate={{ rotate: 360 }}
         transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        className="rounded-full h-12 w-12 border-b-2 border-red-600"
+        className="rounded-full h-14 w-14 border-b-2 border-red-600 shadow-soft"
       />
-      <p className="text-gray-600 text-sm">Loading tasks...</p>
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5 }}
+        className="text-gray-600 text-sm"
+      >
+        Loading tasks...
+      </motion.p>
     </motion.div>
   );
 }
@@ -1302,33 +1369,39 @@ function ErrorMessage({ error, onRetry }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="text-center py-12 bg-white rounded-2xl border border-gray-200"
-      style={{
-        background: 'linear-gradient(135deg, #FFFFFF 0%, #F5F5F7 100%)'
-      }}
+      className="text-center py-16 bg-white rounded-2xl border border-gray-200 shadow-soft"
     >
-      <div className="text-red-600 mb-4 flex flex-col items-center">
-        <svg
-          className="w-12 h-12 text-red-600 mb-3"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+      <div className="text-red-600 mb-6 flex flex-col items-center">
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 200 }}
+          className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mb-4 shadow-soft border border-red-200"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"
-          />
-        </svg>
-        <span className="font-medium">{error}</span>
+          <svg
+            className="w-8 h-8 text-red-600"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"
+            />
+          </svg>
+        </motion.div>
+        <span className="font-medium text-lg">{error}</span>
       </div>
-      <button
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
         onClick={onRetry}
-        className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-xl font-medium transition-all duration-200 shadow-sm hover:shadow-md border border-red-600"
+        className="bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white px-8 py-3 rounded-xl font-medium transition-all duration-200 shadow-soft hover:shadow-soft-hover border border-red-600"
       >
         Try Again
-      </button>
+      </motion.button>
     </motion.div>
   );
 }
@@ -1361,19 +1434,16 @@ function EmptyState({ dateRange }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 0.4 }}
-      className="text-center py-16 bg-white rounded-2xl border border-gray-200"
-      style={{
-        background: 'linear-gradient(135deg, #FFFFFF 0%, #F5F5F7 100%)'
-      }}
+      className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-soft"
     >
       <motion.div
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
-        className="text-6xl mb-4"
+        className="text-7xl mb-6"
       >
         📋
       </motion.div>
-      <h3 className="text-xl font-semibold text-gray-900 mb-2">{message}</h3>
+      <h3 className="text-xl font-semibold text-gray-900 mb-3">{message}</h3>
       <p className="text-gray-500 text-sm max-w-md mx-auto leading-relaxed">
         {subMessage}
       </p>

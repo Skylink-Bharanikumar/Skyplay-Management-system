@@ -22,5 +22,11 @@
     "password": "password123",
     "name": "Sarah CSE",
     "role": "Customer Service Executives"
+  },
+   {
+    "email": "fse@skyplay.com",
+    "password": "password123",
+    "name": "David FSE",
+    "role": "Field Sales Executive"
   }
 ]

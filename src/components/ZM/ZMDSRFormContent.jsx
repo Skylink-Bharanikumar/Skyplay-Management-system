@@ -4,7 +4,6 @@ import { metrics } from "../../utils/constants";
 import {
   fetchZonalManagerData,
   submitOrUpdateTargetsToASM,
-  // Add this import
 } from "./services/apiServices";
 import { filterDataByDateRange, getQuickSelectDates } from "./utils/helpers";
 import DateRangePicker from "./components/DateRangePicker";
@@ -82,99 +81,6 @@ export default function ZMDSRFormContent() {
 
     loadInitialData();
   }, []);
-
-//   // Load ASM achievement data when date range changes
-// useEffect(() => {
-//   console.log("📅 Date range useEffect triggered:", { startDate, endDate });
-  
-//   const loadASMAchievementData = async () => {
-//     // Check if BOTH dates are set
-//     if (startDate && endDate) {
-//       try {
-//         console.log("🔄 Starting ASM achievement data fetch with profile...");
-//         setIsLoading(true);
-        
-//         // Get current date for profile data
-//         const currentDate = new Date().toISOString().split("T")[0];
-        
-//         // Use the enhanced version with retry logic
-//         const achievementData = await fetchASMAchievementDataWithRetry(startDate, endDate, currentDate);
-        
-//         console.log("🎯 ASM achievement data with profile received:", achievementData);
-//         setAsmAchievementData(achievementData);
-//         console.log("✅ ASM achievement data loaded:", achievementData.length, "records");
-        
-//         // Clear any previous errors
-//         setError(null);
-//       } catch (err) {
-//         console.error("❌ Error loading ASM achievement data:", err);
-//         setError("Failed to load achievement data: " + err.message);
-//         setAsmAchievementData([]);
-//       } finally {
-//         setIsLoading(false);
-//       }
-//     } else {
-//       console.log("⏸️ Date range incomplete, clearing achievement data");
-//       setAsmAchievementData([]);
-//     }
-//   };
-
-//   loadASMAchievementData();
-// }, [startDate, endDate]);
-
-//   // Test function to manually trigger the API call
-// const testAchievementAPI = async () => {
-//   console.log("🧪 TEST: Manually triggering achievement API...");
-//   try {
-//     setIsLoading(true);
-//     const currentDate = new Date().toISOString().split("T")[0];
-//     const testData = await fetchASMAchievementDataWithRetry("2025-10-01", "2025-10-10", currentDate);
-//     console.log("🧪 TEST Result:", testData);
-//     setAsmAchievementData(testData);
-//     setSuccessMessage(`Test API call completed! Found ${testData.length} records`);
-    
-//     // Auto-clear success message after 3 seconds
-//     setTimeout(() => {
-//       setSuccessMessage("");
-//     }, 3000);
-//   } catch (error) {
-//     console.error("🧪 TEST Error:", error);
-//     setError("Test API call failed: " + error.message);
-//   } finally {
-//     setIsLoading(false);
-//   }
-// };
-
-// // Enhanced test function for ASM profile API only
-// const testASMProfileAPI = async () => {
-//   console.log("🧪 TEST: Testing ASM Profile API...");
-//   try {
-//     setIsLoading(true);
-//     const currentDate = new Date().toISOString().split("T")[0];
-//     const profileData = await fetchASMProfileDetails(currentDate);
-//     console.log("🧪 ASM Profile TEST Result:", profileData);
-    
-//     if (profileData) {
-//       setSuccessMessage(`ASM Profile API test completed! Found profile for ${profileData.date}`);
-//       // Add to achievement data for display
-//       setAsmAchievementData(prev => {
-//         const filtered = prev.filter(item => item.date !== currentDate);
-//         return [profileData, ...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
-//       });
-//     } else {
-//       setSuccessMessage("ASM Profile API test completed but no profile found for today");
-//     }
-    
-//     setTimeout(() => {
-//       setSuccessMessage("");
-//     }, 3000);
-//   } catch (error) {
-//     console.error("🧪 ASM Profile TEST Error:", error);
-//     setError("ASM Profile API test failed: " + error.message);
-//   } finally {
-//     setIsLoading(false);
-//   }
-// };
 
   // Enhanced data filtering for combined historical and achievement data
   const filteredData = useMemo(() => {
@@ -535,7 +441,7 @@ export default function ZMDSRFormContent() {
 
   return (
     <motion.div
-      className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6"
+      className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6 bg-gradient-to-br from-gray-50/50 to-gray-100/30 min-h-screen"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
@@ -543,7 +449,7 @@ export default function ZMDSRFormContent() {
       {/* Header Section */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border border-gray-100"
+        className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-soft border border-white/60 p-4 sm:p-6"
       >
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
           <div>
@@ -557,7 +463,7 @@ export default function ZMDSRFormContent() {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-600 relative">
                 DSR
                 <motion.span
-                  className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-600"
+                  className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-600 rounded-full"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ delay: 0.3, duration: 0.8 }}
@@ -572,9 +478,9 @@ export default function ZMDSRFormContent() {
           </div>
           <motion.button
             onClick={handleOpenDSRForm}
-            whileHover={{ scale: 1.02 }}
+            whileHover={{ scale: 1.02, y: -1 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full lg:w-auto bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 sm:px-6 rounded-lg shadow-lg transition-all text-sm sm:text-base"
+            className="w-full lg:w-auto bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 px-4 sm:px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 text-sm sm:text-base border border-red-400/20"
           >
             Set ASM Targets
           </motion.button>
@@ -628,7 +534,7 @@ export default function ZMDSRFormContent() {
       {/* Filters Section */}
       <motion.div
         variants={itemVariants}
-        className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border border-gray-100"
+        className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-soft border border-white/60 p-4 sm:p-6"
       >
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
           <div>
@@ -648,13 +554,13 @@ export default function ZMDSRFormContent() {
           {/* Summary Stats */}
           {summaryStats && (
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded">
+              <span className="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-xl shadow-xs border border-blue-200/50 font-medium">
                 {summaryStats.totalRecords} records
               </span>
-              <span className="bg-green-100 text-green-800 px-2 py-1 rounded">
+              <span className="bg-green-100 text-green-800 px-3 py-1.5 rounded-xl shadow-xs border border-green-200/50 font-medium">
                 {summaryStats.uniqueASMs} ASMs
               </span>
-              <span className="bg-purple-100 text-purple-800 px-2 py-1 rounded">
+              <span className="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-xl shadow-xs border border-purple-200/50 font-medium">
                 {summaryStats.overallPercentage}% achieved
               </span>
             </div>
@@ -691,7 +597,7 @@ export default function ZMDSRFormContent() {
               />
             ) : startDate || endDate ? (
               <div className="flex items-center gap-2">
-                <div className="border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-gray-50 flex-1">
+                <div className="border border-gray-300 rounded-xl px-4 py-2.5 text-sm bg-gray-50/80 shadow-xs flex-1 font-medium">
                   {startDate && endDate
                     ? `${new Date(startDate).toLocaleDateString()} - ${new Date(
                         endDate
@@ -704,7 +610,7 @@ export default function ZMDSRFormContent() {
                 </div>
                 <button
                   onClick={() => setShowDatePicker(true)}
-                  className="text-red-600 hover:text-red-700 font-medium text-sm px-3 py-2 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+                  className="text-red-600 hover:text-red-700 font-medium text-sm px-3 py-2 border border-red-200 rounded-xl hover:bg-red-50/80 transition-all duration-200 shadow-xs"
                 >
                   Change
                 </button>
@@ -714,7 +620,7 @@ export default function ZMDSRFormContent() {
                     setEndDate("");
                     setAsmAchievementData([]);
                   }}
-                  className="text-gray-600 hover:text-gray-700 font-medium text-sm px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="text-gray-600 hover:text-gray-700 font-medium text-sm px-3 py-2 border border-gray-200 rounded-xl hover:bg-gray-50/80 transition-all duration-200 shadow-xs"
                 >
                   Clear
                 </button>
@@ -722,7 +628,7 @@ export default function ZMDSRFormContent() {
             ) : (
               <button
                 onClick={() => setShowDatePicker(true)}
-                className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 text-left transition-colors"
+                className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50/80 text-left transition-all duration-200 shadow-xs hover:shadow-soft font-medium"
               >
                 Select date range...
               </button>
@@ -736,7 +642,7 @@ export default function ZMDSRFormContent() {
             <select
               value={selectedASM}
               onChange={(e) => setSelectedASM(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base"
+              className="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm sm:text-base bg-white/80 shadow-xs hover:shadow-soft transition-all duration-200"
             >
               <option value="">All ASMs</option>
               {zonalManagerData?.asmList.map((asm) => (
@@ -748,7 +654,7 @@ export default function ZMDSRFormContent() {
           </div>
         </div>
 
-        Test API Buttons - Temporary for debugging
+        {/* Action Buttons */}
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             onClick={() => {
@@ -758,32 +664,17 @@ export default function ZMDSRFormContent() {
               setAsmAchievementData([]);
               setShowDatePicker(false);
             }}
-            className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2.5 px-4 rounded-lg transition-all text-sm sm:text-base"
+            className="bg-gray-100/80 hover:bg-gray-200/80 text-gray-700 font-medium py-2.5 px-4 rounded-xl transition-all duration-200 text-sm sm:text-base shadow-xs hover:shadow-soft border border-gray-200/60"
           >
             Clear Filters
           </button>
-
-          {/* Test API Buttons */}
-          {/* <button
-            onClick={testAchievementAPI}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-all text-sm"
-          >
-            Test Achievement API
-          </button>
-          
-          <button
-            onClick={testASMProfileAPI}
-            className="bg-orange-600 hover:bg-orange-700 text-white font-medium py-2.5 px-4 rounded-lg transition-all text-sm"
-          >
-            Test Profile API
-          </button> */}
 
           {/* Active Filters Display */}
           {(selectedASM || startDate || endDate) && (
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <span className="font-medium">Active filters:</span>
               {selectedASM && (
-                <span className="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">
+                <span className="bg-red-100 text-red-800 px-3 py-1.5 rounded-xl shadow-xs border border-red-200/50 text-xs font-medium">
                   ASM:{" "}
                   {
                     zonalManagerData?.asmList.find(
@@ -793,12 +684,12 @@ export default function ZMDSRFormContent() {
                 </span>
               )}
               {startDate && endDate && (
-                <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                <span className="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-xl shadow-xs border border-blue-200/50 text-xs font-medium">
                   {startDate} to {endDate}
                 </span>
               )}
               {asmAchievementData.length > 0 && (
-                <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                <span className="bg-green-100 text-green-800 px-3 py-1.5 rounded-xl shadow-xs border border-green-200/50 text-xs font-medium">
                   {asmAchievementData.length} achievement records
                 </span>
               )}
@@ -808,14 +699,28 @@ export default function ZMDSRFormContent() {
 
         {/* Success/Error Messages */}
         {successMessage && (
-          <div className="mt-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg">
-            {successMessage}
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 p-4 bg-green-100/80 border border-green-400/50 text-green-700 rounded-xl shadow-xs"
+          >
+            <div className="flex items-center">
+              <span className="text-green-500 mr-2">✓</span>
+              {successMessage}
+            </div>
+          </motion.div>
         )}
         {error && (
-          <div className="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-            {error}
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 p-4 bg-red-100/80 border border-red-400/50 text-red-700 rounded-xl shadow-xs"
+          >
+            <div className="flex items-center">
+              <span className="text-red-500 mr-2">⚠</span>
+              {error}
+            </div>
+          </motion.div>
         )}
       </motion.div>
 
@@ -859,7 +764,7 @@ export default function ZMDSRFormContent() {
             {zonalManagerData?.zonalManager ? (
               <div className="space-y-4">
                 <div className="flex items-center space-x-3 sm:space-x-4">
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-red-500 to-red-600 rounded-2xl flex items-center justify-center text-white text-xl sm:text-2xl font-bold shadow-lg">
                     {zonalManagerData.zonalManager.name
                       .split(" ")
                       .map((n) => n[0])
@@ -875,31 +780,27 @@ export default function ZMDSRFormContent() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
-                  <div>
+                  <div className="bg-gray-50/80 rounded-xl p-3 shadow-xs border border-gray-200/50">
                     <span className="font-medium text-gray-700">Email:</span>
-                    <p className="text-gray-600 text-sm sm:text-base">
+                    <p className="text-gray-600 text-sm sm:text-base mt-1">
                       {zonalManagerData.zonalManager.email}
                     </p>
                   </div>
-                  <div>
-                    <span className="font-medium text-gray-700 ml-5">
-                      Phone:
-                    </span>
-                    <p className="text-gray-600 text-sm sm:text-base ml-5">
+                  <div className="bg-gray-50/80 rounded-xl p-3 shadow-xs border border-gray-200/50">
+                    <span className="font-medium text-gray-700">Phone:</span>
+                    <p className="text-gray-600 text-sm sm:text-base mt-1">
                       {zonalManagerData.zonalManager.phone}
                     </p>
                   </div>
-                  <div>
+                  <div className="bg-gray-50/80 rounded-xl p-3 shadow-xs border border-gray-200/50">
                     <span className="font-medium text-gray-700">Region:</span>
-                    <p className="text-gray-600 text-sm sm:text-base">
+                    <p className="text-gray-600 text-sm sm:text-base mt-1">
                       {zonalManagerData.zonalManager.region}
                     </p>
                   </div>
-                  <div>
-                    <span className="font-medium text-gray-700 ml-5">
-                      Employee ID:
-                    </span>
-                    <p className="text-gray-600 text-sm sm:text-base ml-5">
+                  <div className="bg-gray-50/80 rounded-xl p-3 shadow-xs border border-gray-200/50">
+                    <span className="font-medium text-gray-700">Employee ID:</span>
+                    <p className="text-gray-600 text-sm sm:text-base mt-1">
                       {zonalManagerData.zonalManager.employeeId}
                     </p>
                   </div>
@@ -929,11 +830,11 @@ export default function ZMDSRFormContent() {
                   {zonalManagerData.asmList.map((asm) => (
                     <div
                       key={asm.id}
-                      className="p-3 sm:p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                      className="p-3 sm:p-4 border border-gray-200/60 rounded-xl hover:bg-gray-50/80 transition-all duration-200 shadow-xs hover:shadow-soft"
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex items-center space-x-2 sm:space-x-3">
-                          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm">
+                          <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-red-500 to-red-600 rounded-xl flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs">
                             {asm.name
                               .split(" ")
                               .map((n) => n[0])
@@ -957,11 +858,11 @@ export default function ZMDSRFormContent() {
                           </div>
                         </div>
                         <span
-                          className={`px-2 py-1 text-xs rounded-full ${
+                          className={`px-3 py-1 text-xs rounded-xl shadow-xs border ${
                             asm.status === "active"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-gray-100 text-gray-800"
-                          }`}
+                              ? "bg-green-100 text-green-800 border-green-200/50"
+                              : "bg-gray-100 text-gray-800 border-gray-200/50"
+                          } font-medium`}
                         >
                           {asm.status}
                         </span>

@@ -583,102 +583,143 @@ export default function DSRFormContent() {
 
   return (
     <motion.div
-      className="p-4 sm:p-6 space-y-6"
+      className="p-4 sm:p-6 space-y-6 bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
     >
-      {/* Header Section */}
-      <div className="bg-gradient-to-r from-red-50 to-indigo-50 rounded-xl shadow-lg p-6 border border-gray-100">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
-          <div className="mb-4 md:mb-0">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">
-              Daily Sales <span className="text-red-500">Report</span>
-            </h1>
-            <p className="text-gray-600">
-              Track and view your daily performance reports
-              {asmData?.zonalManager?.name &&
-                ` | Targets set by: ${asmData.zonalManager.name}`}
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-            <button
-              onClick={handleOpenDSRForm}
-              className="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-3 px-6 rounded-lg shadow-lg transition-all"
+      {/* Header Section with G2 Curve */}
+      <div className="relative overflow-hidden rounded-3xl neo-card-primary">
+        {/* G2 Curve Background */}
+        <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-br from-red-400/10 to-blue-400/10 rounded-full -translate-y-36 translate-x-24"></div>
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-gradient-to-tr from-purple-400/10 to-indigo-400/10 rounded-full translate-y-24 -translate-x-20"></div>
+        
+        <div className="relative z-10 p-8">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+            <div className="mb-6 md:mb-0">
+                       <motion.h1 
+            className="text-4xl md:text-5xl font-bold text-gray-800 mb-3"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.1 }}
+          >
+            Daily Sales{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-600 relative">
+              Report
+              <motion.span 
+                className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-600"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.3, duration: 0.8 }}
+              />
+            </span>
+          </motion.h1>
+              <motion.p 
+                className="text-gray-600 text-lg"
+                initial={{ y: -10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.2 }}
+              >
+                Track and view your daily performance reports
+                {asmData?.zonalManager?.name &&
+                  ` | Targets set by: ${asmData.zonalManager.name}`}
+              </motion.p>
+            </div>
+            <motion.div 
+              className="flex flex-col sm:flex-row gap-3 w-full md:w-auto"
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.3 }}
             >
-              📝 Fill DSR Form
-            </button>
-            <button
-              onClick={handleQuickUpdateAchievements}
-              className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg shadow-lg transition-all"
-            >
-              📊 Update Today's Achievements
-            </button>
+              <button
+                onClick={handleOpenDSRForm}
+                className="neo-button-primary bg-gradient-to-r from-red-500 to-red-600 text-white font-semibold py-3.5 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+              >
+                📝 Fill DSR Form
+              </button>
+              <button
+                onClick={handleQuickUpdateAchievements}
+                className="neo-button-secondary bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3.5 px-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+              >
+                📊 Update Today's Achievements
+              </button>
+            </motion.div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          <SummaryCard
-            label="Zonal Manager"
-            value={asmData?.zonalManager?.name || "Loading..."}
-            color="red"
-            icon="👨‍💼"
-            subLabel={
-              asmData?.zonalManager?.region
-                ? `Region: ${asmData.zonalManager.region}`
-                : "Click to view"
-            }
-            onClick={() => setShowZmModal(true)}
-            clickable={true}
-          />
-          <SummaryCard
-            label="Total Districts"
-            value={asmData?.districts?.length || 0}
-            color="red"
-            icon="🗺️"
-            subLabel="Click to view districts"
-            onClick={() => setShowDistrictsModal(true)}
-            clickable={true}
-          />
-          <SummaryCard
-            label="Day Opening"
-            value={asmData?.dayOpeningTime || "09:00 AM"}
-            color="amber"
-            icon="🌅"
-            subLabel="Target set time"
-          />
-          <SummaryCard
-            label="Day Closing"
-            value={asmData?.dayClosingTime || "06:00 PM"}
-            color="purple"
-            icon="🌆"
-            subLabel="Report submit time"
-          />
-          <SummaryCard
-            label="ZM Targets Status"
-            value={zmTargetsAvailable ? "Applied" : "Not Applied"}
-            color={zmTargetsAvailable ? "green" : "gray"}
-            icon={zmTargetsAvailable ? "✅" : "❌"}
-            subLabel="For selected date"
-          />
+          <motion.div 
+            className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-5"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.4 }}
+          >
+            <SummaryCard
+              label="Zonal Manager"
+              value={asmData?.zonalManager?.name || "Loading..."}
+              color="red"
+              icon="👨‍💼"
+              subLabel={
+                asmData?.zonalManager?.region
+                  ? `Region: ${asmData.zonalManager.region}`
+                  : "Click to view"
+              }
+              onClick={() => setShowZmModal(true)}
+              clickable={true}
+            />
+            <SummaryCard
+              label="Total Districts"
+              value={asmData?.districts?.length || 0}
+              color="red"
+              icon="🗺️"
+              subLabel="Click to view districts"
+              onClick={() => setShowDistrictsModal(true)}
+              clickable={true}
+            />
+            <SummaryCard
+              label="Day Opening"
+              value={asmData?.dayOpeningTime || "09:00 AM"}
+              color="amber"
+              icon="🌅"
+              subLabel="Target set time"
+            />
+            <SummaryCard
+              label="Day Closing"
+              value={asmData?.dayClosingTime || "06:00 PM"}
+              color="purple"
+              icon="🌆"
+              subLabel="Report submit time"
+            />
+            <SummaryCard
+              label="ZM Targets Status"
+              value={zmTargetsAvailable ? "Applied" : "Not Applied"}
+              color={zmTargetsAvailable ? "green" : "gray"}
+              icon={zmTargetsAvailable ? "✅" : "❌"}
+              subLabel="For selected date"
+            />
+          </motion.div>
         </div>
       </div>
 
       {/* Filters Section */}
-      <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4">
+      <motion.div 
+        className="neo-card-secondary rounded-3xl p-7"
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.5 }}
+      >
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 mb-6">
           <div>
-            <h2 className="text-lg font-semibold text-gray-800 mb-1">
+            <h2 className="text-xl font-bold text-gray-800 mb-2">
               Filter History
             </h2>
-            <p className="text-gray-600 text-sm">
+            <p className="text-gray-600">
               View your DSR records by date range
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-semibold text-gray-700 mb-3">
               Date Range
             </label>
             {showDatePicker ? (
@@ -691,44 +732,61 @@ export default function DSRFormContent() {
                 onClose={() => setShowDatePicker(false)}
               />
             ) : (
-              <div className="flex items-center gap-2">
-                <div
+              <div className="flex items-center gap-3">
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => setShowDatePicker(true)}
-                  className="border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-gray-50 flex-1 cursor-pointer hover:bg-gray-100"
+                  className="neo-input border-0 rounded-2xl px-5 py-3.5 text-sm flex-1 cursor-pointer transition-all duration-300"
                 >
                   {startDate && endDate
                     ? `${new Date(startDate).toLocaleDateString()} - ${new Date(
                         endDate
                       ).toLocaleDateString()}`
                     : "Select date range..."}
-                </div>
+                </motion.div>
                 {(startDate || endDate) && (
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => {
                       setStartDate("");
                       setEndDate("");
                     }}
-                    className="text-gray-600 hover:text-gray-700 font-medium text-sm px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50"
+                    className="neo-button-clear text-gray-600 hover:text-gray-700 font-medium text-sm px-4 py-3 rounded-xl transition-all duration-300"
                   >
                     Clear
-                  </button>
+                  </motion.button>
                 )}
               </div>
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* History Table */}
-      <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
-        <h2 className="text-xl font-bold text-gray-800 mb-6">
-          📊 DSR History ({filteredHistoricalData.length} records)
-        </h2>
+      <motion.div 
+        className="neo-card-secondary rounded-3xl p-7"
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.6 }}
+      >
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-gray-800">
+            📊 DSR History ({filteredHistoricalData.length} records)
+          </h2>
+          <motion.div 
+            className="w-3 h-3 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-pulse"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.8 }}
+          />
+        </div>
         <HistoryTable
           historicalData={filteredHistoricalData}
           onEditAchievements={handleEditAchievements}
         />
-      </div>
+      </motion.div>
 
       {/* Modals */}
       <AnimatePresence>
@@ -764,6 +822,63 @@ export default function DSRFormContent() {
           districts={asmData?.districts}
         />
       </AnimatePresence>
+
+      {/* Add CSS for neomorphic design */}
+      <style jsx>{`
+        .neo-card-primary {
+          background: linear-gradient(145deg, #ffffff, #f0f0f0);
+          box-shadow: 
+            20px 20px 60px #d9d9d9,
+            -20px -20px 60px #ffffff;
+        }
+
+        .neo-card-secondary {
+          background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+          box-shadow: 
+            15px 15px 40px #e2e8f0,
+            -15px -15px 40px #ffffff;
+        }
+
+        .neo-button-primary {
+          box-shadow: 
+            8px 8px 16px #d1d5db,
+            -8px -8px 16px #ffffff;
+          transition: all 0.3s ease;
+        }
+
+        .neo-button-primary:hover {
+          box-shadow: 
+            12px 12px 24px #d1d5db,
+            -12px -12px 24px #ffffff;
+        }
+
+        .neo-button-secondary {
+          box-shadow: 
+            8px 8px 16px #d1d5db,
+            -8px -8px 16px #ffffff;
+          transition: all 0.3s ease;
+        }
+
+        .neo-button-secondary:hover {
+          box-shadow: 
+            12px 12px 24px #d1d5db,
+            -12px -12px 24px #ffffff;
+        }
+
+        .neo-input {
+          background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+          box-shadow: 
+            inset 5px 5px 10px #e2e8f0,
+            inset -5px -5px 10px #ffffff;
+        }
+
+        .neo-button-clear {
+          background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+          box-shadow: 
+            5px 5px 10px #e2e8f0,
+            -5px -5px 10px #ffffff;
+        }
+      `}</style>
     </motion.div>
   );
 }

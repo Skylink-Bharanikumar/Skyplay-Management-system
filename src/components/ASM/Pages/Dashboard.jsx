@@ -195,6 +195,112 @@ const dummyReportData = {
   },
 };
 
+// Enhanced Neomorphic Card Component
+const NeoCard = ({ children, className = "", hover = true, ...props }) => (
+  <motion.div
+    className={`
+      bg-white rounded-3xl border border-gray-100 
+      shadow-neo-light hover:shadow-neo-medium
+      transition-all duration-300 backdrop-blur-sm
+      ${hover ? 'hover:-translate-y-1' : ''}
+      ${className}
+    `}
+    whileHover={hover ? { y: -2 } : {}}
+    {...props}
+  >
+    {children}
+  </motion.div>
+);
+
+// Enhanced Dropdown Component
+const EnhancedDropdown = ({ value, onChange, options, className = "" }) => (
+  <div className={`relative ${className}`}>
+    <select
+      value={value}
+      onChange={onChange}
+      className="
+        w-full bg-white border-2 border-gray-200 
+        rounded-2xl px-4 py-3 pr-10
+        text-gray-700 font-medium
+        focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/20
+        transition-all duration-300
+        appearance-none cursor-pointer
+        shadow-neo-light hover:shadow-neo-medium
+      "
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+    <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+      <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  </div>
+);
+
+// Enhanced Date Input Component
+const EnhancedDateInput = ({ value, onChange, className = "" }) => (
+  <div className={`relative ${className}`}>
+    <input
+      type="date"
+      value={value}
+      onChange={onChange}
+      className="
+        w-full bg-white border-2 border-gray-200 
+        rounded-2xl px-4 py-3
+        text-gray-700 font-medium
+        focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/20
+        transition-all duration-300
+        shadow-neo-light hover:shadow-neo-medium
+        [&::-webkit-calendar-picker-indicator]:bg-red-500 
+        [&::-webkit-calendar-picker-indicator]:rounded-lg
+        [&::-webkit-calendar-picker-indicator]:p-1
+        [&::-webkit-calendar-picker-indicator]:cursor-pointer
+      "
+    />
+  </div>
+);
+
+// Enhanced KPI Card Component
+const EnhancedKPICard = ({ title, value, change, gradient, icon, delay = 0 }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 10 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay }}
+    whileHover={{ y: -2, scale: 1.02 }}
+    className={`
+      relative bg-gradient-to-br ${gradient} 
+      rounded-3xl p-6 text-white 
+      shadow-2xl overflow-hidden w-full
+      group cursor-pointer
+    `}
+  >
+    {/* G2 Curve Background Elements */}
+    <div className="absolute -top-12 -right-12 w-32 h-32 bg-white/10 g2-curve group-hover:scale-110 transition-transform duration-500" />
+    <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-white/5 g2-curve-soft group-hover:scale-125 transition-transform duration-700" />
+    
+    <div className="relative z-10">
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-3xl group-hover:scale-110 transition-transform duration-300">{icon}</span>
+        <motion.span
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ delay: delay + 0.3 }}
+          className="text-xs bg-white/30 px-3 py-1.5 rounded-2xl backdrop-blur-sm"
+        >
+          {change}
+        </motion.span>
+      </div>
+      <p className="text-white/90 text-sm mb-2 font-medium">{title}</p>
+      <p className="text-4xl font-bold group-hover:scale-105 transition-transform duration-300">{value}</p>
+    </div>
+  </motion.div>
+);
+
 // API Integration
 // const fetchReportDataFromAPI = async () => {
 //   try {
@@ -229,13 +335,13 @@ const COLORS = {
   success: "#10B981",
   warning: "#F59E0B",
   info: "#3B82F6",
-  red: "#8B5CF6",
+  purple: "#8B5CF6",
   gradient: {
-    primary: "from-red-400 to-red-500",
+    primary: "from-red-500 to-red-600",
     dark: "from-white to-gray-100",
-    success: "from-red-400 to-red-500",
-    info: "from-red-400 to-red-500",
-    red: "from-red-400 to-red-500",
+    success: "from-green-500 to-green-600",
+    info: "from-blue-500 to-blue-600",
+    purple: "from-purple-500 to-purple-600",
     light: "from-white to-gray-50",
   },
 };
@@ -423,6 +529,30 @@ export default function Reports({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-white to-gray-50 p-4 md:p-6">
+      <style jsx>{`
+        .shadow-neo-light {
+          box-shadow: 
+            8px 8px 16px #d1d9e6,
+            -8px -8px 16px #ffffff;
+        }
+        .shadow-neo-medium {
+          box-shadow: 
+            12px 12px 24px #d1d9e6,
+            -12px -12px 24px #ffffff;
+        }
+        .shadow-neo-dark {
+          box-shadow: 
+            4px 4px 8px #d1d9e6,
+            -4px -4px 8px #ffffff;
+        }
+        .g2-curve {
+          border-radius: 28% 72% 70% 30% / 30% 30% 70% 70%;
+        }
+        .g2-curve-soft {
+          border-radius: 40% 60% 60% 40% / 60% 30% 70% 40%;
+        }
+      `}</style>
+      
       <div className="max-w-10xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -433,7 +563,7 @@ export default function Reports({
             transition={{ delay: 0.1 }}
           >
             ASM{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r  from-red-500 to-red-500 relative">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-600 relative">
               Dashboard
               <motion.span 
                 className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-600"
@@ -448,55 +578,61 @@ export default function Reports({
           </p>
         </div>
 
-        {/* Controls Bar */}
-        <div className="bg-white backdrop-blur-xl rounded-2xl border border-gray-200 shadow-sm p-4 mb-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative">
-                <input
-                  type="date"
-                  value={dateRange.start}
-                  onChange={(e) =>
-                    setDateRange({ ...dateRange, start: e.target.value })
-                  }
-                  className="bg-white border border-gray-300 text-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
-                />
-              </div>
-              <div className="relative">
-                <input
-                  type="date"
-                  value={dateRange.end}
-                  onChange={(e) =>
-                    setDateRange({ ...dateRange, end: e.target.value })
-                  }
-                  className="bg-white border border-gray-300 text-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
-                />
+        {/* Enhanced Controls Bar */}
+        <NeoCard className="p-6 mb-8">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            <div className="flex flex-col sm:flex-row gap-4 flex-1 w-full">
+              <div className="flex flex-col sm:flex-row gap-4 flex-1">
+                <div className="flex flex-col flex-1">
+                  <span className="text-gray-700 font-medium mb-2 text-sm">Start Date</span>
+                  <EnhancedDateInput
+                    value={dateRange.start}
+                    onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
+                  />
+                </div>
+                <div className="flex flex-col flex-1">
+                  <span className="text-gray-700 font-medium mb-2 text-sm">End Date</span>
+                  <EnhancedDateInput
+                    value={dateRange.end}
+                    onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
+                  />
+                </div>
               </div>
             </div>
             <div className="flex gap-3">
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => exportReport("json")}
-                className="bg-gradient-to-r from-red-500 to-red-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg hover:shadow-red-500/25 transition-all"
+                className="
+                  bg-gradient-to-r from-red-500 to-red-600 text-white 
+                  px-6 py-3 rounded-2xl font-medium 
+                  shadow-neo-dark hover:shadow-neo-medium
+                  transition-all duration-300 mt-5
+                "
               >
                 Export JSON
               </motion.button>
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => exportReport("pdf")}
-                className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-all"
+                className="
+                  bg-gradient-to-r from-gray-600 to-gray-700 text-white 
+                  px-6 py-3 rounded-2xl font-medium 
+                  shadow-neo-dark hover:shadow-neo-medium
+                  transition-all duration-300 mt-5
+                "
               >
                 Export PDF
               </motion.button>
             </div>
           </div>
-        </div>
+        </NeoCard>
 
-        {/* Tab Navigation */}
-        <div className="bg-white backdrop-blur-xl rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="flex flex-wrap bg-gray-50 border-b border-gray-200">
+        {/* Enhanced Tab Navigation */}
+        <NeoCard className="overflow-hidden">
+          <div className="flex flex-wrap bg-gradient-to-r from-gray-50 to-white border-b border-gray-200/50">
             {[
               { key: "overview", label: "Overview", icon: "📊" },
               { key: "dsr", label: "DSR Analytics", icon: "📈" },
@@ -506,21 +642,28 @@ export default function Reports({
             ].map((tab) => (
               <button
                 key={tab.key}
-                className={`flex-1 min-w-[120px] px-4 py-4 font-medium text-sm transition-all relative ${
-                  activeTab === tab.key
-                    ? "text-gray-900 bg-white shadow-sm"
+                className={`
+                  flex-1 min-w-[120px] px-4 py-4 font-medium text-sm 
+                  transition-all duration-300 relative
+                  ${activeTab === tab.key
+                    ? "text-gray-900 bg-white shadow-neo-dark"
                     : "text-gray-600 hover:text-gray-900 hover:bg-white/50"
-                }`}
+                  }
+                `}
                 onClick={() => setActiveTab(tab.key)}
               >
                 {activeTab === tab.key && (
                   <motion.div
                     layoutId="activeTab"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-red-500 to-red-500"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600"
                   />
                 )}
                 <span className="flex items-center justify-center gap-2">
-                  <motion.span initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
+                  <motion.span 
+                    initial={{ scale: 0.8 }} 
+                    animate={{ scale: 1 }}
+                    whileHover={{ scale: 1.1 }}
+                  >
                     {tab.icon}
                   </motion.span>
                   {tab.label}
@@ -548,7 +691,7 @@ export default function Reports({
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </NeoCard>
       </div>
     </div>
   );
@@ -584,7 +727,7 @@ function OverviewReport({ reportData }) {
       title: "Total Revenue",
       value: `₹${((partners.totalRevenue || 0) / 1000).toFixed(0)}K`,
       change: "+15%",
-      gradient: COLORS.gradient.red,
+      gradient: COLORS.gradient.purple,
       icon: "💰",
     },
   ];
@@ -613,41 +756,17 @@ function OverviewReport({ reportData }) {
       animate={{ opacity: 1 }}
       className="space-y-6"
     >
-      {/* KPI Cards - Full Width Grid */}
+      {/* Enhanced KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {kpiCards.map((card, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            whileHover={{ y: -4 }}
-            className={`relative bg-gradient-to-br ${card.gradient} rounded-xl p-6 text-white shadow-xl overflow-hidden w-full`}
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full -mr-16 -mt-16" />
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-2xl">{card.icon}</span>
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: i * 0.1 + 0.3 }}
-                  className="text-xs bg-white/30 px-2 py-1 rounded-full"
-                >
-                  {card.change}
-                </motion.span>
-              </div>
-              <p className="text-white/90 text-sm mb-1">{card.title}</p>
-              <p className="text-3xl font-bold">{card.value}</p>
-            </div>
-          </motion.div>
+          <EnhancedKPICard key={i} {...card} delay={i * 0.1} />
         ))}
       </div>
 
-      {/* Charts Grid - Full Width */}
+      {/* Enhanced Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Performance Chart */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <NeoCard className="p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Performance Overview
           </h3>
@@ -660,14 +779,14 @@ function OverviewReport({ reportData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
                 }}
               />
               <Bar
                 dataKey="value"
                 fill="url(#colorGradient)"
-                radius={[8, 8, 0, 0]}
+                radius={[12, 12, 0, 0]}
               />
               <defs>
                 <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
@@ -677,10 +796,10 @@ function OverviewReport({ reportData }) {
               </defs>
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </NeoCard>
 
         {/* Partner Distribution */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <NeoCard className="p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Partner Distribution
           </h3>
@@ -702,17 +821,17 @@ function OverviewReport({ reportData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
                 }}
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </NeoCard>
       </div>
 
-      {/* Revenue Trend - Full Width */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      {/* Enhanced Revenue Trend */}
+      <NeoCard className="p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Revenue Trend</h3>
         <ResponsiveContainer width="100%" height={250}>
           <AreaChart
@@ -732,8 +851,8 @@ function OverviewReport({ reportData }) {
               contentStyle={{
                 backgroundColor: "white",
                 border: "1px solid #E5E7EB",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                borderRadius: "12px",
+                boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
               }}
             />
             <Area
@@ -750,7 +869,7 @@ function OverviewReport({ reportData }) {
             </defs>
           </AreaChart>
         </ResponsiveContainer>
-      </div>
+      </NeoCard>
     </motion.div>
   );
 }
@@ -788,42 +907,44 @@ function DSRReport({ reportData }) {
       animate={{ opacity: 1 }}
       className="space-y-6"
     >
-      {/* Summary Cards - Full Width */}
+      {/* Enhanced Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
           {
             label: "Total Targets",
             value: dsr.totalTargets || 0,
-            color: "from-red-500 to-red-400",
+            gradient: "from-red-500 to-red-600",
+            icon: "🎯"
           },
           {
             label: "Total Achieved",
             value: dsr.totalAchieved || 0,
-            color: "from-red-500 to-red-400",
+            gradient: "from-red-500 to-red-600",
+            icon: "✅"
           },
           {
             label: "Completion Rate",
             value: `${dsr.completionRate || 0}%`,
-            color: "from-red-500 to-red-400",
+            gradient: "from-red-500 to-red-600",
+            icon: "📊"
           },
         ].map((item, i) => (
-          <motion.div
+          <EnhancedKPICard
             key={i}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: i * 0.1 }}
-            className={`bg-gradient-to-br ${item.color} rounded-xl p-6 text-white shadow-xl w-full`}
-          >
-            <p className="text-white/90 text-sm mb-2">{item.label}</p>
-            <p className="text-4xl font-bold">{item.value}</p>
-          </motion.div>
+            title={item.label}
+            value={item.value}
+            change="View Details"
+            gradient={item.gradient}
+            icon={item.icon}
+            delay={i * 0.1}
+          />
         ))}
       </div>
 
-      {/* Detailed Metrics Table - Full Width */}
+      {/* Enhanced Detailed Metrics Table */}
       {metricsArray.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden w-full">
-          <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <NeoCard className="overflow-hidden">
+          <div className="px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-200/50">
             <h3 className="text-lg font-semibold text-gray-800">
               Detailed Metrics
             </h3>
@@ -853,11 +974,14 @@ function DSRReport({ reportData }) {
                       ? Math.round((metric.achieved / metric.target) * 100)
                       : 0;
                   return (
-                    <tr
+                    <motion.tr
                       key={i}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      className="border-b border-gray-100 hover:bg-gray-50/50 transition-colors duration-200"
                     >
-                      <td className="px-6 py-4 text-gray-700">{metric.name}</td>
+                      <td className="px-6 py-4 text-gray-700 font-medium">{metric.name}</td>
                       <td className="px-6 py-4 text-right text-gray-700">
                         {metric.target}
                       </td>
@@ -866,12 +990,12 @@ function DSRReport({ reportData }) {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-3">
-                          <div className="w-24 bg-gray-200 rounded-full h-2 overflow-hidden">
+                          <div className="w-24 bg-gray-200 rounded-full h-2 overflow-hidden shadow-inner">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${progress}%` }}
                               transition={{ duration: 0.8, delay: i * 0.1 }}
-                              className={`h-2 ${
+                              className={`h-2 rounded-full ${
                                 progress >= 80
                                   ? "bg-red-500"
                                   : progress >= 60
@@ -881,7 +1005,7 @@ function DSRReport({ reportData }) {
                             />
                           </div>
                           <span
-                            className={`text-sm font-medium ${
+                            className={`text-sm font-medium min-w-[40px] ${
                               progress >= 80
                                 ? "text-red-600"
                                 : progress >= 60
@@ -893,13 +1017,13 @@ function DSRReport({ reportData }) {
                           </span>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-        </div>
+        </NeoCard>
       )}
     </motion.div>
   );
@@ -913,26 +1037,26 @@ function ActivityReport({ reportData }) {
     {
       label: "Daily Tasks",
       count: activities.dailyActivities?.length || 0,
+      gradient: "from-red-500 to-red-600",
       icon: "📅",
-      color: "from-red-500 to-red-400",
     },
     {
       label: "Weekly Priorities",
       count: activities.weeklyPriorities?.length || 0,
+      gradient: "from-red-500 to-red-600",
       icon: "📋",
-      color: "from-red-500 to-red-400",
     },
     {
       label: "Assigned",
       count: activities.assignedActivities?.length || 0,
+      gradient: "from-red-500 to-red-600",
       icon: "✅",
-      color: "from-red-500 to-red-400",
     },
     {
       label: "Travel Plans",
       count: activities.travelPlans?.length || 0,
+      gradient: "from-red-500 to-red-600",
       icon: "✈️",
-      color: "from-red-500 to-red-400",
     },
   ];
 
@@ -953,30 +1077,24 @@ function ActivityReport({ reportData }) {
       animate={{ opacity: 1 }}
       className="space-y-6"
     >
-      {/* Activity Cards - Full Width */}
+      {/* Enhanced Activity Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {activityCards.map((card, i) => (
-          <motion.div
+          <EnhancedKPICard
             key={i}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className={`bg-gradient-to-br ${card.color} rounded-xl p-6 text-white shadow-xl w-full`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-white/90 text-sm mb-1">{card.label}</p>
-                <p className="text-3xl font-bold">{card.count}</p>
-              </div>
-              <span className="text-3xl opacity-90">{card.icon}</span>
-            </div>
-          </motion.div>
+            title={card.label}
+            value={card.count}
+            change="This Week"
+            gradient={card.gradient}
+            icon={card.icon}
+            delay={i * 0.1}
+          />
         ))}
       </div>
 
-      {/* Activity List - Full Width */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm w-full">
-        <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+      {/* Enhanced Activity List */}
+      <NeoCard className="overflow-hidden">
+        <div className="px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-200/50">
           <h3 className="text-lg font-semibold text-gray-800">
             Recent Activities
           </h3>
@@ -985,10 +1103,10 @@ function ActivityReport({ reportData }) {
           {allActivities.slice(0, 10).map((activity, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-xl hover:bg-gray-50/50 transition-colors duration-200"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -996,14 +1114,16 @@ function ActivityReport({ reportData }) {
                     activity.completed ? "bg-red-500" : "bg-yellow-500"
                   }`}
                 />
-                <span className="text-gray-700">
+                <span className="text-gray-700 text-sm">
                   {activity.title || activity.task}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-xs text-gray-500">{activity.type}</span>
+                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                  {activity.type}
+                </span>
                 <span
-                  className={`px-2 py-1 rounded text-xs font-medium ${
+                  className={`px-2 py-1 rounded-full text-xs font-medium ${
                     activity.completed
                       ? "bg-red-100 text-red-800"
                       : "bg-yellow-100 text-yellow-800"
@@ -1015,11 +1135,11 @@ function ActivityReport({ reportData }) {
             </motion.div>
           ))}
         </div>
-      </div>
+      </NeoCard>
 
-      {/* Completion Charts - Full Width */}
+      {/* Enhanced Completion Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <NeoCard className="p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Completion Rates
           </h3>
@@ -1040,16 +1160,16 @@ function ActivityReport({ reportData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
                 }}
               />
-              <Bar dataKey="rate" fill="#10B981" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="rate" fill="#10B981" radius={[12, 12, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </NeoCard>
 
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <NeoCard className="p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Activity Distribution
           </h3>
@@ -1084,13 +1204,13 @@ function ActivityReport({ reportData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
                 }}
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </NeoCard>
       </div>
     </motion.div>
   );
@@ -1104,22 +1224,26 @@ function PartnerReport({ reportData }) {
     {
       label: "Total Partners",
       value: partners.totalPartners || 0,
-      color: "from-red-500 to-red-400",
+      gradient: "from-red-500 to-red-600",
+      icon: "🤝"
     },
     {
       label: "Active",
       value: partners.activePartners || 0,
-      color: "from-red-500 to-red-400",
+      gradient: "from-red-500 to-red-600",
+      icon: "✅"
     },
     {
       label: "Primary",
       value: partners.primaryPartners || 0,
-      color: "from-red-500 to-red-400",
+      gradient: "from-red-500 to-red-600",
+      icon: "⭐"
     },
     {
       label: "Revenue",
       value: `₹${((partners.totalRevenue || 0) / 1000).toFixed(0)}K`,
-      color: "from-red-500 to-red-400",
+      gradient: "from-red-500 to-red-600",
+      icon: "💰"
     },
   ];
 
@@ -1129,25 +1253,24 @@ function PartnerReport({ reportData }) {
       animate={{ opacity: 1 }}
       className="space-y-6"
     >
-      {/* Partner Stats - Full Width */}
+      {/* Enhanced Partner Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {partnerStats.map((stat, i) => (
-          <motion.div
+          <EnhancedKPICard
             key={i}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: i * 0.1 }}
-            className={`bg-gradient-to-br ${stat.color} rounded-xl p-6 text-white shadow-xl w-full`}
-          >
-            <p className="text-white/90 text-sm mb-1">{stat.label}</p>
-            <p className="text-3xl font-bold">{stat.value}</p>
-          </motion.div>
+            title={stat.label}
+            value={stat.value}
+            change="View Details"
+            gradient={stat.gradient}
+            icon={stat.icon}
+            delay={i * 0.1}
+          />
         ))}
       </div>
 
-      {/* Partner Distribution Charts - Full Width */}
+      {/* Enhanced Partner Distribution Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <NeoCard className="p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Partner Status
           </h3>
@@ -1171,16 +1294,16 @@ function PartnerReport({ reportData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
                 }}
               />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </NeoCard>
 
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <NeoCard className="p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Partner Categories
           </h3>
@@ -1199,18 +1322,18 @@ function PartnerReport({ reportData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
                 }}
               />
-              <Bar dataKey="value" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="value" fill="#8B5CF6" radius={[12, 12, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </NeoCard>
       </div>
 
-      {/* Performance Radar - Full Width */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      {/* Enhanced Performance Radar */}
+      <NeoCard className="p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">
           Partner Performance Metrics
         </h3>
@@ -1238,13 +1361,13 @@ function PartnerReport({ reportData }) {
               contentStyle={{
                 backgroundColor: "white",
                 border: "1px solid #E5E7EB",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                borderRadius: "12px",
+                boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
               }}
             />
           </RadarChart>
         </ResponsiveContainer>
-      </div>
+      </NeoCard>
     </motion.div>
   );
 }
@@ -1281,8 +1404,8 @@ function PerformanceReport({ reportData }) {
       animate={{ opacity: 1 }}
       className="space-y-6"
     >
-      {/* Performance Score - Full Width */}
-      <div className="bg-gradient-to-br from-white to-gray-50 rounded-xl p-8 text-center border border-gray-200 shadow-sm w-full">
+      {/* Enhanced Performance Score */}
+      <NeoCard className="p-8 text-center">
         <h3 className="text-xl font-semibold text-gray-800 mb-4">
           Overall Performance Score
         </h3>
@@ -1334,10 +1457,10 @@ function PerformanceReport({ reportData }) {
             </motion.p>
           </div>
         </div>
-      </div>
+      </NeoCard>
 
-      {/* Trend Chart - Full Width */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      {/* Enhanced Trend Chart */}
+      <NeoCard className="p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">
           6-Month Performance Trend
         </h3>
@@ -1350,8 +1473,8 @@ function PerformanceReport({ reportData }) {
               contentStyle={{
                 backgroundColor: "white",
                 border: "1px solid #E5E7EB",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                borderRadius: "12px",
+                boxShadow: "0 8px 16px rgba(0, 0, 0, 0.1)",
               }}
             />
             <Legend />
@@ -1359,38 +1482,41 @@ function PerformanceReport({ reportData }) {
               type="monotone"
               dataKey="dsr"
               stroke="#DC2626"
-              strokeWidth={2}
-              dot={{ fill: "#DC2626" }}
+              strokeWidth={3}
+              dot={{ fill: "#DC2626", strokeWidth: 2, r: 6 }}
+              activeDot={{ r: 8, fill: "#DC2626" }}
             />
             <Line
               type="monotone"
               dataKey="activities"
               stroke="#10B981"
-              strokeWidth={2}
-              dot={{ fill: "#10B981" }}
+              strokeWidth={3}
+              dot={{ fill: "#10B981", strokeWidth: 2, r: 6 }}
+              activeDot={{ r: 8, fill: "#10B981" }}
             />
             <Line
               type="monotone"
               dataKey="partners"
               stroke="#8B5CF6"
-              strokeWidth={2}
-              dot={{ fill: "#8B5CF6" }}
+              strokeWidth={3}
+              dot={{ fill: "#8B5CF6", strokeWidth: 2, r: 6 }}
+              activeDot={{ r: 8, fill: "#8B5CF6" }}
             />
           </LineChart>
         </ResponsiveContainer>
-      </div>
+      </NeoCard>
 
-      {/* Insights - Full Width */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      {/* Enhanced Insights */}
+      <NeoCard className="p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Key Insights</h3>
         <div className="space-y-3">
           {insights.map((insight, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.1 }}
-              className={`flex items-center gap-3 p-3 rounded-lg ${
+              className={`flex items-center gap-3 p-4 rounded-xl ${
                 insight.type === "success"
                   ? "bg-red-50 border-l-4 border-red-500"
                   : "bg-yellow-50 border-l-4 border-yellow-500"
@@ -1405,11 +1531,11 @@ function PerformanceReport({ reportData }) {
               >
                 {insight.type === "success" ? "✓" : "!"}
               </span>
-              <p className="text-gray-700">{insight.text}</p>
+              <p className="text-gray-700 text-sm">{insight.text}</p>
             </motion.div>
           ))}
         </div>
-      </div>
+      </NeoCard>
     </motion.div>
   );
 }

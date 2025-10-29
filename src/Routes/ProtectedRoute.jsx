@@ -3,7 +3,8 @@ import { Navigate } from "react-router-dom";
 export default function ProtectedRoute({ children, allowedRoles }) {
   const role = localStorage.getItem("role");
   const email = localStorage.getItem("email");
-  const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
   const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
 
   console.log("=== ProtectedRoute Debug ===");
@@ -27,9 +28,9 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   // Step 3: Comprehensive role matching
   const userRole = role.trim().toLowerCase();
-  
+
   // Normalize all allowed roles to lowercase
-  const normalizedAllowedRoles = allowedRoles.map(r => 
+  const normalizedAllowedRoles = allowedRoles.map((r) =>
     r.toString().trim().toLowerCase()
   );
 
@@ -38,9 +39,9 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   // Define all possible role variations (all in lowercase for matching)
   const roleVariations = {
-    "zonal_manager": [
+    zonal_manager: [
       "zonal manager",
-      "zonalmanager", 
+      "zonalmanager",
       "zonal-manager",
       "zonal_manager",
       "zm",
@@ -54,9 +55,9 @@ export default function ProtectedRoute({ children, allowedRoles }) {
       "Zonal Manager",
       "ZonalManager",
       "Zonal-Manager",
-      "Zonal_Manager"
-    ].map(r => r.toLowerCase()),
-    "area_sales_manager": [
+      "Zonal_Manager",
+    ].map((r) => r.toLowerCase()),
+    area_sales_manager: [
       "area sales manager",
       "areasalesmanager",
       "area-sales-manager",
@@ -80,9 +81,9 @@ export default function ProtectedRoute({ children, allowedRoles }) {
       "Area Sales Manager",
       "AreaSalesManager",
       "Area Sales Executive",
-      "AreaSalesExecutive"
-    ].map(r => r.toLowerCase()),
-    "technical_manager": [
+      "AreaSalesExecutive",
+    ].map((r) => r.toLowerCase()),
+    technical_manager: [
       "technical manager",
       "technicalmanager",
       "technical-manager",
@@ -100,9 +101,9 @@ export default function ProtectedRoute({ children, allowedRoles }) {
       "Technical Manager",
       "TechnicalManager",
       "Tech Manager",
-      "TechManager"
-    ].map(r => r.toLowerCase()),
-    "customer_service": [
+      "TechManager",
+    ].map((r) => r.toLowerCase()),
+    customer_service: [
       "customer service executives",
       "customer service executive",
       "customerserviceexecutives",
@@ -123,36 +124,59 @@ export default function ProtectedRoute({ children, allowedRoles }) {
       "Customer Service Executives",
       "Customer Service Executive",
       "CustomerServiceExecutives",
-      "CustomerServiceExecutive"
-    ].map(r => r.toLowerCase())
+      "CustomerServiceExecutive",
+    ].map((r) => r.toLowerCase()),
+
+    field_sales_executive: [
+      "field sales executive",
+      "fieldsalesexecutive",
+      "field-sales-executive",
+      "field_sales_executive",
+      "fse",
+      "field executive",
+      "fieldexecutive",
+      "field sales",
+      "fieldsales",
+      "FIELD SALES EXECUTIVE",
+      "FIELDSALESEXECUTIVE",
+      "FIELD-SALES-EXECUTIVE",
+      "FIELD_SALES_EXECUTIVE",
+      "FSE",
+      "Field Sales Executive",
+      "FieldSalesExecutive",
+      "Field Executive",
+      "FieldExecutive",
+    ].map((r) => r.toLowerCase()),
   };
 
   // Function to check if user role matches any variation in a role group
   const matchesRoleGroup = (roleGroup) => {
-    return roleGroup.some(variation => {
+    return roleGroup.some((variation) => {
       // Exact match
       if (userRole === variation) return true;
-      
+
       // Contains match (for partial matches)
       if (userRole.includes(variation) || variation.includes(userRole)) {
         // But ensure it's not a false positive (e.g., "manager" shouldn't match "zonal manager" alone)
         const words = variation.split(/[\s-_]+/);
         const userWords = userRole.split(/[\s-_]+/);
-        
+
         // Check if all words in either direction match
-        const allWordsMatch = words.every(word => 
-          userWords.some(uWord => uWord.includes(word) || word.includes(uWord))
+        const allWordsMatch = words.every((word) =>
+          userWords.some(
+            (uWord) => uWord.includes(word) || word.includes(uWord)
+          )
         );
-        
+
         return allWordsMatch;
       }
-      
+
       return false;
     });
   };
 
   // Check if any allowed role matches the user's role
-  const hasAccess = normalizedAllowedRoles.some(allowedRole => {
+  const hasAccess = normalizedAllowedRoles.some((allowedRole) => {
     // Direct exact match (most common case)
     if (userRole === allowedRole) {
       return true;
@@ -171,19 +195,21 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
     // Fallback: flexible partial matching
     // Split by common delimiters and check word-by-word
-    const allowedWords = allowedRole.split(/[\s-_]+/).filter(w => w.length > 0);
-    const userWords = userRole.split(/[\s-_]+/).filter(w => w.length > 0);
+    const allowedWords = allowedRole
+      .split(/[\s-_]+/)
+      .filter((w) => w.length > 0);
+    const userWords = userRole.split(/[\s-_]+/).filter((w) => w.length > 0);
 
     // If all significant words from allowed role are in user role
-    const significantWords = allowedWords.filter(w => 
-      !["the", "a", "an", "and", "or"].includes(w)
+    const significantWords = allowedWords.filter(
+      (w) => !["the", "a", "an", "and", "or"].includes(w)
     );
-    
+
     if (significantWords.length > 0) {
-      const allWordsPresent = significantWords.every(word =>
-        userWords.some(uWord => uWord.includes(word) || word.includes(uWord))
+      const allWordsPresent = significantWords.every((word) =>
+        userWords.some((uWord) => uWord.includes(word) || word.includes(uWord))
       );
-      
+
       if (allWordsPresent) {
         return true;
       }

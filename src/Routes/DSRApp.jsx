@@ -12,7 +12,6 @@ import Partners from "../components/ASM/Pages/Partners";
 import Reports from "../components/ASM/Pages/Dashboard";
 import Profile from "../components/ASM/Profile";
 import ZMDashboard from "../components/ZM/components/Pages/ZMDashboard/zmdashboard";
-import TMDashboard from "../components/TM/tmdashboard";
 import CSEDashboard from "../components/CSE/csedashboard";
 import ProtectedRoute from "./ProtectedRoute";
 import Unauthorized from "./Unauthorized";
@@ -30,13 +29,24 @@ import ZMPatnerAssign from "../components/ZM/components/Pages/ZMPartner/ZMPartne
 import ZMReports from "../components/ZM/components/Pages/ZMReports/ZonalReport";
 
 // Import TM components
-// import TMActivity from "../components/TM/components/Pages/TMActivity/TMActivity";
-// import TMReports from "../components/TM/components/Pages/TMReports/TMReports";
-// import TMProfile from "../components/TM/components/Pages/TMProfile/TMProfile";
-// import TMAssignTarget from "../components/TM/components/Pages/TMAssignTarget/TMAssignTarget";
 import TMNavbar from "../components/TM/TMNavbar/TMNavbar";
-import TMDSRFormContent from "../components/TM/TMAssignTarget/TMTarget";
 import TMProfile from "../components/TM/TMProfile/TMProfile";
+import TMReports from "../components/TM/TMReports/TMReports";
+import TechnicalManagerDashboard from "../components/TM/TMDashboard/TMDashboard";
+import TMActivityManagement from "../components/TM/TMAssignTarget/TMTarget";
+
+// Import CSE components
+import CSENavbar from "../components/CSE/CSENavbar/CSENavbar";
+// import CSEDailyTask from "../components/CSE/CSEDailyTask/CSEDailyTask";
+import CSEActivities from "../components/CSE/CSEActivities/CSEActivities";
+import CSEProfile from "../components/CSE/CSEProfile/CSEProfile";
+import CSEReports from "../components/CSE/CSEReports/CSEReports";
+import FseDashboard from "../components/FSE/FSEDashboard";
+import FSENavbar from "../components/FSE/FSENavbar/FSENavbar";
+import FSEActivity from "../components/FSE/FSEActivity/FSEActivity";
+import FSEProfile from "../components/FSE/FSEProfile/FSEProfile";
+// import CSEReports from "../components/CSE/CSEReports/CSEReports";
+// import CSEProfile from "../components/CSE/CSEProfile/CSEProfile";
 
 // Helper function to get route based on role
 const getRouteForRole = (role) => {
@@ -74,6 +84,10 @@ export default function DSRApp() {
     "/tmreport",
     "/tmprofile",
     "/csedashboard",
+    "/csedailytask",
+    "/cseactivities",
+    "/csereport",
+    "/cseprofile",
     "/unauthorized",
     "/login",
   ];
@@ -83,6 +97,9 @@ export default function DSRApp() {
 
   // Determine if we're on a TM route
   const isTMRoute = location.pathname.startsWith("/tm");
+
+  // Determine if we're on a CSE route
+  const isCSERoute = location.pathname.startsWith("/cse");
 
   // Determine if we're on an ASM route
   const isASMRoute = [
@@ -108,14 +125,21 @@ export default function DSRApp() {
     if (path.startsWith("/zmactivity")) return "zmactivity";
     if (path.startsWith("/zmreports")) return "zmreports";
     if (path.startsWith("/zmprofile")) return "zmprofile";
-    
+
     // TM routes
     if (path.startsWith("/tmdashboard")) return "tmdashboard";
     if (path.startsWith("/tmassigntarget")) return "tmassigntarget";
     if (path.startsWith("/tmactivity")) return "tmactivity";
     if (path.startsWith("/tmreport")) return "tmreport";
     if (path.startsWith("/tmprofile")) return "tmprofile";
-    
+
+    // CSE routes
+    if (path.startsWith("/csedashboard")) return "csedashboard";
+    if (path.startsWith("/csedailytask")) return "csedailytask";
+    if (path.startsWith("/cseactivities")) return "cseactivities";
+    if (path.startsWith("/csereport")) return "csereport";
+    if (path.startsWith("/cseprofile")) return "cseprofile";
+
     // ASM routes
     if (path.startsWith("/dashboard")) return "dashboard";
     if (path.startsWith("/dsr")) return "dsr";
@@ -259,39 +283,27 @@ export default function DSRApp() {
               element={
                 <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
                   <TMNavbar activeTab={getActiveTab()}>
-                    <TMDashboard />
-                    </TMNavbar>
-                  
-                </ProtectedRoute>
-              }
-            />
-             <Route
-              path="/tmassigntarget"
-              element={
-                <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
-                  <TMNavbar activeTab={getActiveTab()}>
-                    <TMDSRFormContent/>
+                    <TechnicalManagerDashboard />
                   </TMNavbar>
                 </ProtectedRoute>
               }
             />
-
-               <Route
+            <Route
+              path="/tmassigntarget"
+              element={
+                <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
+                  <TMNavbar activeTab={getActiveTab()}>
+                    <TMActivityManagement />
+                  </TMNavbar>
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/tmprofile"
               element={
                 <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
                   <TMNavbar activeTab={getActiveTab()}>
                     <TMProfile />
-                  </TMNavbar>
-                </ProtectedRoute>
-              }
-            />
-            {/* <Route
-              path="/tmactivity"
-              element={
-                <ProtectedRoute allowedRoles={["Technical Manager", "TM"]}>
-                  <TMNavbar activeTab={getActiveTab()}>
-                    <TMActivity />
                   </TMNavbar>
                 </ProtectedRoute>
               }
@@ -306,21 +318,107 @@ export default function DSRApp() {
                 </ProtectedRoute>
               }
             />
-           */}
 
-            {/* CSE */}
+            {/* CSE Routes */}
             <Route
               path="/csedashboard"
               element={
                 <ProtectedRoute
                   allowedRoles={["Customer Service Executives", "CSE"]}
                 >
-                  <CSEDashboard />
+                  <CSENavbar activeTab={getActiveTab()}>
+                    <CSEDashboard />
+                  </CSENavbar>
                 </ProtectedRoute>
               }
             />
 
-            {/* ASM */}
+            <Route
+              path="/cseactivities"
+              element={
+                <ProtectedRoute
+                  allowedRoles={["Customer Service Executives", "CSE"]}
+                >
+                  <CSENavbar activeTab={getActiveTab()}>
+                    <CSEActivities />
+                  </CSENavbar>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/cseprofile"
+              element={
+                <ProtectedRoute
+                  allowedRoles={["Customer Service Executives", "CSE"]}
+                >
+                  <CSENavbar activeTab={getActiveTab()}>
+                    <CSEProfile />
+                  </CSENavbar>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/csereport"
+              element={
+                <ProtectedRoute
+                  allowedRoles={["Customer Service Executives", "CSE"]}
+                >
+                  <CSENavbar activeTab={getActiveTab()}>
+                    <CSEReports />
+                  </CSENavbar>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/fsedashboard"
+              element={
+                <ProtectedRoute allowedRoles={["Field Sales Executive", "FSE"]}>
+                  <FSENavbar activeTab={getActiveTab()}>
+                    <FseDashboard />
+                  </FSENavbar>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/fseactivity"
+              element={
+                <ProtectedRoute allowedRoles={["Field Sales Executive", "FSE"]}>
+                  <FSENavbar activeTab={getActiveTab()}>
+                    <FSEActivity />
+                  </FSENavbar>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/fseprofile"
+              element={
+                <ProtectedRoute allowedRoles={["Field Sales Executive", "FSE"]}>
+                  <FSENavbar activeTab={getActiveTab()}>
+                    <FSEProfile />
+                  </FSENavbar>
+                </ProtectedRoute>
+              }
+            />
+            {/* <Route
+              path="/csedailytask"
+              element={
+                <ProtectedRoute allowedRoles={["Customer Service Executives", "CSE"]}>
+                  <CSENavbar activeTab={getActiveTab()}>
+                    <CSEDailyTask />
+                  </CSENavbar>
+                </ProtectedRoute>
+              }
+            />
+        
+           
+            */}
+
+            {/* ASM Routes */}
             <Route
               path="/dashboard"
               element={

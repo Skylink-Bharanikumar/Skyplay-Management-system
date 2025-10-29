@@ -145,30 +145,30 @@ const dummyZMData = {
 
 // Custom color palette for ZM Dashboard
 const ZM_COLORS = {
-  primary: "#2563EB",
-  secondary: "#1E40AF",
-  accent: "#F59E0B",
-  success: "#10B981",
-  warning: "#F59E0B",
-  info: "#3B82F6",
-  red: "#8B5CF6",
+  primary: "#DC2626",
+  secondary: "#B91C1C",
+  accent: "#EF4444",
+  success: "#16A34A",
+  warning: "#D97706",
+  info: "#2563EB",
+  purple: "#7C3AED",
   gradient: {
-    primary: "from-red-500 to-red-600",
-    dark: "from-white to-gray-100",
-    success: "from-red-400 to-red-500",
-    info: "from-red-400 to-red-500",
-    red: "from-red-400 to-red-500",
-    light: "from-white to-gray-50",
+    primary: "from-red-500 to-rose-600",
+    secondary: "from-red-600 to-rose-700",
+    success: "from-emerald-500 to-green-600",
+    info: "from-blue-500 to-cyan-600",
+    warning: "from-amber-500 to-orange-600",
+    purple: "from-purple-500 to-violet-600",
   },
 };
 
 const zmChartColors = [
+  "#DC2626",
+  "#EF4444",
+  "#F97316",
+  "#16A34A",
   "#2563EB",
-  "#F59E0B",
-  "#10B981",
-  "#8B5CF6",
-  "#EC4899",
-  "#06B6D4",
+  "#7C3AED",
 ];
 
 export default function ZonalManagerDashboard({
@@ -333,59 +333,83 @@ export default function ZonalManagerDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white to-gray-50 p-4 md:p-6 mt-5">
+    <div className="min-h-screen bg-gradient-to-br from-white to-gray-50/80 p-4 md:p-6 mt-5">
       <div className="max-w-10xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <motion.h1 
-            className="text-4xl md:text-5xl font-bold text-gray-800 mb-3"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.1 }}
-          >
-            Zonal Manager{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-600 relative">
-              Dashboard
-              <motion.span 
-                className="absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-red-400 to-red-600"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 0.3, duration: 0.8 }}
-              />
-            </span>
-          </motion.h1>
-          <p className="text-gray-600 text-lg">
-            Zone performance monitoring and team management
-          </p>
+          <div className="flex items-center gap-4 mb-6">
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
+              className="w-14 h-14 bg-gradient-to-br from-red-500 to-rose-600 rounded-2xl flex items-center justify-center shadow-soft"
+            >
+              <span className="text-white text-xl">📊</span>
+            </motion.div>
+            <div>
+              <motion.h1 
+                className="text-3xl md:text-4xl font-bold text-gray-900 mb-2 tracking-tight"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                Zonal Manager{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-rose-600 relative">
+                  Dashboard
+                  <motion.span 
+                    className="absolute -bottom-2 left-0 w-full h-1 bg-gradient-to-r from-red-400 to-rose-500 rounded-full"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: 0.5, duration: 0.8, ease: "easeOut" }}
+                  />
+                </span>
+              </motion.h1>
+              <motion.p 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="text-gray-600 text-lg"
+              >
+                Zone performance monitoring and team management
+              </motion.p>
+            </div>
+          </div>
         </div>
 
         {/* Controls Bar */}
-        <div className="bg-white backdrop-blur-xl rounded-2xl border border-gray-200 shadow-sm p-4 mb-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div className="flex flex-col sm:flex-row gap-3">
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white backdrop-blur-xl rounded-2xl border border-gray-200 shadow-soft p-6 mb-8"
+        >
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative">
-                <input
+                <motion.input
                   type="date"
                   value={dateRange.start}
                   onChange={(e) => setDateRange({ ...dateRange, start: e.target.value })}
-                  className="bg-white border border-gray-300 text-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                  whileFocus={{ scale: 1.02 }}
+                  className="bg-white border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition-all duration-200 shadow-soft"
                 />
               </div>
               <div className="relative">
-                <input
+                <motion.input
                   type="date"
                   value={dateRange.end}
                   onChange={(e) => setDateRange({ ...dateRange, end: e.target.value })}
-                  className="bg-white border border-gray-300 text-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                  whileFocus={{ scale: 1.02 }}
+                  className="bg-white border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-400 transition-all duration-200 shadow-soft"
                 />
               </div>
             </div>
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               <motion.button
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.05, boxShadow: "0 8px 25px rgba(220, 38, 38, 0.15)" }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => exportReport("json")}
-                className="bg-gradient-to-r from-red-500 to-red-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg hover:shadow-red-500/25 transition-all"
+                className="bg-gradient-to-r from-red-500 to-rose-600 text-white px-6 py-3 rounded-xl font-semibold shadow-soft hover:shadow-soft-hover transition-all duration-200"
               >
                 Export JSON
               </motion.button>
@@ -393,69 +417,151 @@ export default function ZonalManagerDashboard({
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => exportReport("pdf")}
-                className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-all"
+                className="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-xl font-semibold shadow-soft hover:shadow-soft-hover transition-all duration-200"
               >
                 Export PDF
               </motion.button>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Tab Navigation */}
-        <div className="bg-white backdrop-blur-xl rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="flex flex-wrap bg-gray-50 border-b border-gray-200">
+        {/* Main Dashboard */}
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white rounded-3xl border border-gray-200 shadow-soft overflow-hidden"
+        >
+          {/* Tab Navigation */}
+          <div className="flex flex-wrap bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-200">
             {[
-              { key: "overview", label: "Overview", icon: "📊" },
-              { key: "asm", label: "ASM Performance", icon: "👥" },
-              { key: "zone", label: "Zone Analytics", icon: "🗺️" },
-              { key: "activities", label: "Activities", icon: "📋" },
-              { key: "targets", label: "Targets", icon: "🎯" },
+              { key: "overview", label: "Overview", icon: "📊", description: "Zone overview" },
+              { key: "asm", label: "ASM Performance", icon: "👥", description: "Team analytics" },
+              { key: "zone", label: "Zone Analytics", icon: "🗺️", description: "Geographic data" },
+              { key: "activities", label: "Activities", icon: "📋", description: "ZM activities" },
+              { key: "targets", label: "Targets", icon: "🎯", description: "Performance targets" },
             ].map((tab) => (
-              <button
+              <motion.button
                 key={tab.key}
-                className={`flex-1 min-w-[120px] px-4 py-4 font-medium text-sm transition-all relative ${
+                whileHover={{ 
+                  backgroundColor: "rgba(255, 255, 255, 0.8)",
+                  y: -2
+                }}
+                whileTap={{ scale: 0.98 }}
+                className={`flex-1 min-w-[120px] px-4 sm:px-6 py-5 font-medium text-sm transition-all duration-200 relative group overflow-hidden ${
                   activeTab === tab.key
                     ? "text-gray-900 bg-white shadow-sm"
                     : "text-gray-600 hover:text-gray-900 hover:bg-white/50"
                 }`}
                 onClick={() => setActiveTab(tab.key)}
               >
+                {/* Active Tab Indicator */}
                 {activeTab === tab.key && (
                   <motion.div
                     layoutId="activeTab"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-red-500 to-red-600"
+                    className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-rose-600 rounded-t-full"
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   />
                 )}
-                <span className="flex items-center justify-center gap-2">
-                  <motion.span initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
-                    {tab.icon}
-                  </motion.span>
-                  {tab.label}
-                </span>
-              </button>
+
+                {/* Background Glow */}
+                {activeTab === tab.key && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="absolute inset-0 bg-gradient-to-r from-red-50/30 to-rose-50/30"
+                  />
+                )}
+
+                <div className="relative z-10">
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="flex items-center gap-2">
+                      <motion.span
+                        animate={activeTab === tab.key ? { scale: 1.2 } : { scale: 1 }}
+                        transition={{ type: "spring", stiffness: 300 }}
+                        className="text-lg"
+                      >
+                        {tab.icon}
+                      </motion.span>
+                      <span className="font-semibold">{tab.label}</span>
+                    </div>
+                    <motion.span
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ 
+                        opacity: activeTab === tab.key ? 1 : 0,
+                        height: activeTab === tab.key ? "auto" : 0
+                      }}
+                      className="text-xs text-gray-500 text-center"
+                    >
+                      {tab.description}
+                    </motion.span>
+                  </div>
+                </div>
+              </motion.button>
             ))}
           </div>
 
-          <div className="p-6">
+          {/* Tab Content */}
+          <div className="p-6 sm:p-8">
             <AnimatePresence mode="wait">
               {activeTab === "overview" && (
-                <ZMOverviewReport key="overview" dashboardData={dashboardData} />
+                <motion.div
+                  key="overview"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                >
+                  <ZMOverviewReport dashboardData={dashboardData} />
+                </motion.div>
               )}
               {activeTab === "asm" && (
-                <ASMPerformanceReport key="asm" dashboardData={dashboardData} />
+                <motion.div
+                  key="asm"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                >
+                  <ASMPerformanceReport dashboardData={dashboardData} />
+                </motion.div>
               )}
               {activeTab === "zone" && (
-                <ZoneAnalyticsReport key="zone" dashboardData={dashboardData} />
+                <motion.div
+                  key="zone"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                >
+                  <ZoneAnalyticsReport dashboardData={dashboardData} />
+                </motion.div>
               )}
               {activeTab === "activities" && (
-                <ZMActivityReport key="activities" dashboardData={dashboardData} />
+                <motion.div
+                  key="activities"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                >
+                  <ZMActivityReport dashboardData={dashboardData} />
+                </motion.div>
               )}
               {activeTab === "targets" && (
-                <ZMTargetsReport key="targets" dashboardData={dashboardData} />
+                <motion.div
+                  key="targets"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                >
+                  <ZMTargetsReport dashboardData={dashboardData} />
+                </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
@@ -484,7 +590,7 @@ function ZMOverviewReport({ dashboardData }) {
       title: "Zone Revenue",
       value: `₹${((zone.zoneRevenue || 0) / 100000).toFixed(1)}L`,
       change: `+${zone.growthRate || 0}%`,
-      gradient: ZM_COLORS.gradient.red,
+      gradient: ZM_COLORS.gradient.purple,
       icon: "💰",
     },
     {
@@ -513,7 +619,7 @@ function ZMOverviewReport({ dashboardData }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="space-y-8"
     >
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -524,22 +630,22 @@ function ZMOverviewReport({ dashboardData }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
             whileHover={{ y: -4 }}
-            className={`relative bg-gradient-to-br ${card.gradient} rounded-xl p-6 text-white shadow-xl overflow-hidden w-full`}
+            className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl p-6 text-white shadow-soft hover:shadow-soft-hover transition-all duration-300 overflow-hidden w-full`}
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/20 rounded-full -mr-16 -mt-16" />
             <div className="relative z-10">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-3">
                 <span className="text-2xl">{card.icon}</span>
                 <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ delay: i * 0.1 + 0.3 }}
-                  className="text-xs bg-white/30 px-2 py-1 rounded-full"
+                  className="text-xs bg-white/30 px-3 py-1 rounded-xl"
                 >
                   {card.change}
                 </motion.span>
               </div>
-              <p className="text-white/90 text-sm mb-1">{card.title}</p>
+              <p className="text-white/90 text-sm mb-2">{card.title}</p>
               <p className="text-3xl font-bold">{card.value}</p>
             </div>
           </motion.div>
@@ -547,9 +653,14 @@ function ZMOverviewReport({ dashboardData }) {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Performance Chart */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Performance Overview
           </h3>
@@ -562,8 +673,8 @@ function ZMOverviewReport({ dashboardData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
               <Bar
@@ -573,16 +684,21 @@ function ZMOverviewReport({ dashboardData }) {
               />
               <defs>
                 <linearGradient id="zmColorGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563EB" />
-                  <stop offset="100%" stopColor="#3B82F6" />
+                  <stop offset="0%" stopColor="#DC2626" />
+                  <stop offset="100%" stopColor="#EF4444" />
                 </linearGradient>
               </defs>
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
 
         {/* Activity Distribution */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Activity Distribution
           </h3>
@@ -604,17 +720,22 @@ function ZMOverviewReport({ dashboardData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
       </div>
 
       {/* Revenue Trend */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+        className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+      >
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Zone Revenue Trend</h3>
         <ResponsiveContainer width="100%" height={250}>
           <AreaChart
@@ -634,25 +755,25 @@ function ZMOverviewReport({ dashboardData }) {
               contentStyle={{
                 backgroundColor: "white",
                 border: "1px solid #E5E7EB",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                borderRadius: "12px",
+                boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
               }}
             />
             <Area
               type="monotone"
               dataKey="revenue"
-              stroke="#2563EB"
+              stroke="#DC2626"
               fill="url(#zmRevenueGradient)"
             />
             <defs>
               <linearGradient id="zmRevenueGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2563EB" stopOpacity={0.8} />
-                <stop offset="100%" stopColor="#2563EB" stopOpacity={0.1} />
+                <stop offset="0%" stopColor="#DC2626" stopOpacity={0.8} />
+                <stop offset="100%" stopColor="#DC2626" stopOpacity={0.1} />
               </linearGradient>
             </defs>
           </AreaChart>
         </ResponsiveContainer>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }
@@ -673,7 +794,7 @@ function ASMPerformanceReport({ dashboardData }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="space-y-8"
     >
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -681,17 +802,17 @@ function ASMPerformanceReport({ dashboardData }) {
           {
             label: "Total ASMs",
             value: asm.totalASMs || 0,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.primary,
           },
           {
             label: "Average Performance",
             value: `${asm.averagePerformance || 0}%`,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.success,
           },
           {
             label: "Top Performer",
             value: asm.topPerformer?.name?.split(" ")[0] || "N/A",
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.purple,
           },
         ].map((item, i) => (
           <motion.div
@@ -699,12 +820,12 @@ function ASMPerformanceReport({ dashboardData }) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.1 }}
-            className={`bg-gradient-to-br ${item.color} rounded-xl p-6 text-white shadow-xl w-full`}
+            className={`bg-gradient-to-br ${item.gradient} rounded-2xl p-6 text-white shadow-soft hover:shadow-soft-hover transition-all duration-300 w-full`}
           >
             <p className="text-white/90 text-sm mb-2">{item.label}</p>
             <p className="text-4xl font-bold">{item.value}</p>
             {item.label === "Top Performer" && asm.topPerformer && (
-              <p className="text-white/80 text-sm mt-1">
+              <p className="text-white/80 text-sm mt-2">
                 {asm.topPerformer.performance}% Performance
               </p>
             )}
@@ -714,8 +835,13 @@ function ASMPerformanceReport({ dashboardData }) {
 
       {/* ASM Performance Table */}
       {asmList.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden w-full">
-          <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden w-full"
+        >
+          <div className="px-6 py-4 bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800">
               ASM Performance Details
             </h3>
@@ -724,21 +850,24 @@ function ASMPerformanceReport({ dashboardData }) {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left px-6 py-3 text-gray-600 font-medium">ASM Name</th>
-                  <th className="text-left px-6 py-3 text-gray-600 font-medium">District</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Performance</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Calls</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Visits</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Deals</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Revenue</th>
+                  <th className="text-left px-6 py-4 text-gray-600 font-medium">ASM Name</th>
+                  <th className="text-left px-6 py-4 text-gray-600 font-medium">District</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Performance</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Calls</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Visits</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Deals</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Revenue</th>
                 </tr>
               </thead>
               <tbody>
                 {asmList.map((asm, i) => {
                   const targets = asm.targets || {};
                   return (
-                    <tr
+                    <motion.tr
                       key={i}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: i * 0.05 }}
                       className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
                     >
                       <td className="px-6 py-4 text-gray-700 font-medium">{asm.name}</td>
@@ -788,18 +917,23 @@ function ASMPerformanceReport({ dashboardData }) {
                       <td className="px-6 py-4 text-right text-gray-700">
                         ₹{((targets.revenue_achieved || 0) / 100000).toFixed(1)}L
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Performance Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Performance Distribution
           </h3>
@@ -821,15 +955,20 @@ function ASMPerformanceReport({ dashboardData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
 
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Performance Trend
           </h3>
@@ -851,20 +990,20 @@ function ASMPerformanceReport({ dashboardData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
               <Line
                 type="monotone"
                 dataKey="performance"
-                stroke="#2563EB"
+                stroke="#DC2626"
                 strokeWidth={2}
-                dot={{ fill: "#2563EB" }}
+                dot={{ fill: "#DC2626" }}
               />
             </LineChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );
@@ -891,7 +1030,7 @@ function ZoneAnalyticsReport({ dashboardData }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="space-y-8"
     >
       {/* Zone Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -899,22 +1038,22 @@ function ZoneAnalyticsReport({ dashboardData }) {
           {
             label: "Total Districts",
             value: zone.totalDistricts || 0,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.primary,
           },
           {
             label: "Active Districts",
             value: zone.activeDistricts || 0,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.success,
           },
           {
             label: "Total Offices",
             value: zone.totalOffices || 0,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.info,
           },
           {
             label: "Growth Rate",
             value: `+${zone.growthRate || 0}%`,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.purple,
           },
         ].map((stat, i) => (
           <motion.div
@@ -922,16 +1061,21 @@ function ZoneAnalyticsReport({ dashboardData }) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.1 }}
-            className={`bg-gradient-to-br ${stat.color} rounded-xl p-6 text-white shadow-xl w-full`}
+            className={`bg-gradient-to-br ${stat.gradient} rounded-2xl p-6 text-white shadow-soft hover:shadow-soft-hover transition-all duration-300 w-full`}
           >
-            <p className="text-white/90 text-sm mb-1">{stat.label}</p>
+            <p className="text-white/90 text-sm mb-2">{stat.label}</p>
             <p className="text-3xl font-bold">{stat.value}</p>
           </motion.div>
         ))}
       </div>
 
       {/* District Performance */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+      >
         <h3 className="text-lg font-semibold text-gray-800 mb-4">
           District Performance
         </h3>
@@ -945,32 +1089,37 @@ function ZoneAnalyticsReport({ dashboardData }) {
               contentStyle={{
                 backgroundColor: "white",
                 border: "1px solid #E5E7EB",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                borderRadius: "12px",
+                boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
               }}
             />
             <Legend />
             <Bar
               yAxisId="left"
               dataKey="performance"
-              fill="#2563EB"
+              fill="#DC2626"
               name="Performance %"
               radius={[8, 8, 0, 0]}
             />
             <Bar
               yAxisId="right"
               dataKey="revenue"
-              fill="#8B5CF6"
+              fill="#7C3AED"
               name="Revenue (Lakhs)"
               radius={[8, 8, 0, 0]}
             />
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </motion.div>
 
       {/* Zone Coverage */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Zone Coverage
           </h3>
@@ -987,23 +1136,28 @@ function ZoneAnalyticsReport({ dashboardData }) {
                 dataKey="value"
                 label
               >
-                <Cell fill="#10B981" />
+                <Cell fill="#16A34A" />
                 <Cell fill="#6B7280" />
               </Pie>
               <Tooltip
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
 
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Office Distribution
           </h3>
@@ -1021,14 +1175,14 @@ function ZoneAnalyticsReport({ dashboardData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
-              <Bar dataKey="offices" fill="#F59E0B" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="offices" fill="#F97316" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );
@@ -1043,25 +1197,25 @@ function ZMActivityReport({ dashboardData }) {
       label: "Zone Meetings",
       count: activities.zoneMeetings || 0,
       icon: "👥",
-      color: "from-red-500 to-red-600",
+      gradient: ZM_COLORS.gradient.primary,
     },
     {
       label: "Team Reviews",
       count: activities.teamReviews || 0,
       icon: "📊",
-      color: "from-red-500 to-red-600",
+      gradient: ZM_COLORS.gradient.info,
     },
     {
       label: "Market Visits",
       count: activities.marketVisits || 0,
       icon: "🏢",
-      color: "from-red-500 to-red-600",
+      gradient: ZM_COLORS.gradient.success,
     },
     {
       label: "Training Sessions",
       count: activities.trainingSessions || 0,
       icon: "🎓",
-      color: "from-red-500 to-red-600",
+      gradient: ZM_COLORS.gradient.purple,
     },
   ];
 
@@ -1076,7 +1230,7 @@ function ZMActivityReport({ dashboardData }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="space-y-8"
     >
       {/* Activity Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -1086,11 +1240,11 @@ function ZMActivityReport({ dashboardData }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
-            className={`bg-gradient-to-br ${card.color} rounded-xl p-6 text-white shadow-xl w-full`}
+            className={`bg-gradient-to-br ${card.gradient} rounded-2xl p-6 text-white shadow-soft hover:shadow-soft-hover transition-all duration-300 w-full`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/90 text-sm mb-1">{card.label}</p>
+                <p className="text-white/90 text-sm mb-2">{card.label}</p>
                 <p className="text-3xl font-bold">{card.count}</p>
               </div>
               <span className="text-3xl opacity-90">{card.icon}</span>
@@ -1100,7 +1254,12 @@ function ZMActivityReport({ dashboardData }) {
       </div>
 
       {/* Activity Trend */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+      >
         <h3 className="text-lg font-semibold text-gray-800 mb-4">
           Weekly Activity Trend
         </h3>
@@ -1113,46 +1272,51 @@ function ZMActivityReport({ dashboardData }) {
               contentStyle={{
                 backgroundColor: "white",
                 border: "1px solid #E5E7EB",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                borderRadius: "12px",
+                boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
               }}
             />
             <Legend />
             <Line
               type="monotone"
               dataKey="meetings"
-              stroke="#2563EB"
+              stroke="#DC2626"
               strokeWidth={2}
               name="Meetings"
             />
             <Line
               type="monotone"
               dataKey="reviews"
-              stroke="#10B981"
+              stroke="#16A34A"
               strokeWidth={2}
               name="Reviews"
             />
             <Line
               type="monotone"
               dataKey="visits"
-              stroke="#F59E0B"
+              stroke="#F97316"
               strokeWidth={2}
               name="Market Visits"
             />
             <Line
               type="monotone"
               dataKey="training"
-              stroke="#8B5CF6"
+              stroke="#7C3AED"
               strokeWidth={2}
               name="Training"
             />
           </LineChart>
         </ResponsiveContainer>
-      </div>
+      </motion.div>
 
       {/* Activity Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Activity Distribution
           </h3>
@@ -1177,15 +1341,20 @@ function ZMActivityReport({ dashboardData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
 
-        <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4 }}
+          className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+        >
           <h3 className="text-lg font-semibold text-gray-800 mb-4">
             Activity Completion Rate
           </h3>
@@ -1203,14 +1372,14 @@ function ZMActivityReport({ dashboardData }) {
                 contentStyle={{
                   backgroundColor: "white",
                   border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  borderRadius: "12px",
+                  boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
                 }}
               />
-              <Bar dataKey="completion" fill="#10B981" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="completion" fill="#16A34A" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );
@@ -1251,7 +1420,7 @@ function ZMTargetsReport({ dashboardData }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="space-y-8"
     >
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1259,17 +1428,17 @@ function ZMTargetsReport({ dashboardData }) {
           {
             label: "Total Targets",
             value: performance.totalTargets || 0,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.primary,
           },
           {
             label: "Total Achieved",
             value: performance.totalAchieved || 0,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.success,
           },
           {
             label: "Overall Completion",
             value: `${performance.completionRate || 0}%`,
-            color: "from-red-500 to-red-600",
+            gradient: ZM_COLORS.gradient.purple,
           },
         ].map((item, i) => (
           <motion.div
@@ -1277,7 +1446,7 @@ function ZMTargetsReport({ dashboardData }) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.1 }}
-            className={`bg-gradient-to-br ${item.color} rounded-xl p-6 text-white shadow-xl w-full`}
+            className={`bg-gradient-to-br ${item.gradient} rounded-2xl p-6 text-white shadow-soft hover:shadow-soft-hover transition-all duration-300 w-full`}
           >
             <p className="text-white/90 text-sm mb-2">{item.label}</p>
             <p className="text-4xl font-bold">{item.value}</p>
@@ -1286,7 +1455,12 @@ function ZMTargetsReport({ dashboardData }) {
       </div>
 
       {/* Target Progress */}
-      <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm w-full">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="bg-white rounded-2xl p-6 border border-gray-200 shadow-soft w-full"
+      >
         <h3 className="text-lg font-semibold text-gray-800 mb-4">
           Target Progress Overview
         </h3>
@@ -1299,20 +1473,25 @@ function ZMTargetsReport({ dashboardData }) {
               contentStyle={{
                 backgroundColor: "white",
                 border: "1px solid #E5E7EB",
-                borderRadius: "8px",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                borderRadius: "12px",
+                boxShadow: "0 8px 25px rgba(0, 0, 0, 0.1)",
               }}
               formatter={(value, name) => [name === 'progress' ? `${value}%` : value, name === 'progress' ? 'Progress' : name]}
             />
-            <Bar dataKey="progress" fill="#2563EB" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="progress" fill="#DC2626" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </motion.div>
 
       {/* Detailed Metrics Table */}
       {metricsArray.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden w-full">
-          <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-white rounded-2xl border border-gray-200 shadow-soft overflow-hidden w-full"
+        >
+          <div className="px-6 py-4 bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800">
               Detailed Zone Metrics
             </h3>
@@ -1321,18 +1500,21 @@ function ZMTargetsReport({ dashboardData }) {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left px-6 py-3 text-gray-600 font-medium">Metric</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Target</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Achieved</th>
-                  <th className="text-right px-6 py-3 text-gray-600 font-medium">Progress</th>
+                  <th className="text-left px-6 py-4 text-gray-600 font-medium">Metric</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Target</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Achieved</th>
+                  <th className="text-right px-6 py-4 text-gray-600 font-medium">Progress</th>
                 </tr>
               </thead>
               <tbody>
                 {metricsArray.map((metric, i) => {
                   const progress = metric.target > 0 ? Math.round((metric.achieved / metric.target) * 100) : 0;
                   return (
-                    <tr
+                    <motion.tr
                       key={i}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: i * 0.05 }}
                       className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
                     >
                       <td className="px-6 py-4 text-gray-700">{metric.name}</td>
@@ -1375,13 +1557,13 @@ function ZMTargetsReport({ dashboardData }) {
                           </span>
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-        </div>
+        </motion.div>
       )}
     </motion.div>
   );

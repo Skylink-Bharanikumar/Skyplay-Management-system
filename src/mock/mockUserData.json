@@ -67,6 +67,24 @@
     "phone": "+91 6543210987",
     "address": "SkyPlay Technologies, South Zone Office, Bangalore"
   },
+
+   "fieldSalesExecutive": {
+    "name": "Akshay Mehta",
+    "email": "akshay.mehta@skyplay.com",
+    "role": "Field Sales Executives",
+    "designation": "Field Sales Executive",
+    "department": "Customer Service",
+    "employeeId": "SKY-CSE-001",
+    "employeeStatus": "Active",
+    "joinDate": "2023-06-10",
+    "zone": "South Zone",
+    "reportingManager": "Zonal Manager",
+    "dateOfBirth": "1995-12-05",
+    "bloodGroup": "AB+",
+    "phone": "+91 6543210987",
+    "address": "SkyPlay Technologies, South Zone Office, Bangalore"
+  },
+
   "defaultUser": {
     "name": "John Doe",
     "email": "john.doe@skyplay.com",

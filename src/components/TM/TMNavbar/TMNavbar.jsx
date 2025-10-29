@@ -6,7 +6,11 @@ import users from "../../../mock/users.json";
 import Skyplaylogo from "../../../assets/skyplay logo.jpg";
 import api from "../../../api/axios";
 
-export default function TMNavbar({ children, activeTab, onOpenAssignTargetModal }) {
+export default function TMNavbar({
+  children,
+  activeTab,
+  onOpenAssignTargetModal,
+}) {
   const navigate = useNavigate();
   const location = useLocation();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -129,7 +133,7 @@ export default function TMNavbar({ children, activeTab, onOpenAssignTargetModal 
     },
     {
       path: "/tmassigntarget",
-      label: "Assign Target",
+      label: "Assign Activity",
       active: true,
       icon: (
         <svg
@@ -215,7 +219,7 @@ export default function TMNavbar({ children, activeTab, onOpenAssignTargetModal 
 
   const pageTitles = {
     tmdashboard: "Dashboard",
-    tmassigntarget: "Assign Target",
+    tmassigntarget: "Assign Activity",
     tmactivity: "Activity Module",
     tmreport: "Reports & Analytics",
     tmprofile: "My Profile",
@@ -377,7 +381,7 @@ export default function TMNavbar({ children, activeTab, onOpenAssignTargetModal 
                     onClick={handleAssignTarget}
                   >
                     <span className="mr-3 text-red-600">🎯</span>
-                    Assign Target
+                    Assign Activity
                   </button>
                   <button
                     className="flex items-center w-full text-left px-3 py-2.5 text-sm text-gray-400 cursor-not-allowed"
